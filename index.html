@@ -1827,7 +1827,7 @@
             <button type="button" class="rm" onclick="confirmForgetLogin('${escapeHtml(s.id)}')" title="이 기기에서 지우기" aria-label="${escapeHtml(s.name)} 이 기기에서 지우기">✕</button>
           </span>`).join('');
       box.innerHTML = compact
-        ? `<div class="who-title"><i class="fa-solid fa-hand-pointer me-1" style="color:var(--awana-blue);font-size:.95rem;"></i>이름을 눌러 들어가세요</div>
+        ? `<div class="who-title"><i class="fa-solid fa-hand-point-down me-1" style="color:var(--awana-blue);font-size:.95rem;"></i>이름을 눌러 들어가세요</div>
            <div class="saved-login-list">${chips}</div>
            <button type="button" class="who-more" onclick="openFullAuth()">다른 이름으로 로그인 · 신규 등록 · 관리자</button>`
         : `<div class="t"><i class="fa-solid fa-user-check me-1"></i>이 기기에 저장된 이름 · 누르면 바로 들어가요</div>
