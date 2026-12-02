@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>다회독 미리보기</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --blue:#1D3557; --yellow:#FFB703; --bg:#F4F7F6; --muted:#6c757d;
+    --cat-모세오경:#81C784; --cat-역사서:#64B5F6; --cat-복음서:#FF8A65;
+    --r2:#1D3557; --r3:#4A1D7A; --gold1:#FFE08A; --gold2:#F5B301;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:#333; font-family:'Pretendard',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px; }
+  .top { background:var(--blue); color:#fff; border-radius:16px; padding:14px 16px; margin-bottom:12px; }
+  .top h1 { margin:0 0 4px; font-size:1.05rem; }
+  .top p { margin:0; font-size:.78rem; line-height:1.6; opacity:.92; }
+  .card { background:#fff; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+  .card h2 { margin:0 0 8px; font-size:.92rem; color:var(--blue); }
+  .seg { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .seg button { flex:1; min-width:0; border:1.5px solid #DEE2E6; background:#fff; border-radius:10px; padding:7px 4px; font-weight:700; font-size:.8rem; color:#555; cursor:pointer; }
+  .seg button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .hint { font-size:.72rem; color:var(--muted); line-height:1.55; margin:6px 0 0; }
+
+  /* 진행 막대 */
+  .prog { margin-bottom:10px; }
+  .prog-row { display:flex; align-items:center; gap:8px; font-size:.76rem; margin-bottom:5px; }
+  .prog-row .lbl { width:54px; font-weight:800; flex:none; }
+  .prog-row .bar { flex:1; height:9px; background:#EEF1F4; border-radius:99px; overflow:hidden; }
+  .prog-row .bar i { display:block; height:100%; border-radius:99px; }
+  .prog-row .num { width:62px; text-align:right; color:var(--muted); flex:none; }
+
+  /* 장 버튼 (앱과 같은 크기: 가로 7칸, 높이 42px) */
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .ch { position:relative; height:42px; border-radius:6px; border:1px solid #DEE2E6; background:#fff; color:#495057;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:700; cursor:pointer; user-select:none;
+        transition:transform .08s; }
+  .ch:active { transform:scale(.94); }
+  .ch .n { font-size:.82rem; line-height:1; }
+  .ch .d { font-size:.56rem; margin-top:2px; opacity:.9; }
+  .ch .b { position:absolute; top:-5px; right:-4px; min-width:16px; height:16px; padding:0 3px; border-radius:99px; font-size:.6rem; font-weight:900;
+           display:flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .ch.c1 { background:var(--cat); border-color:var(--cat); color:#fff; }
+
+  /* 안 A: 2번째부터 진한 색으로 확 바뀜 */
+  .styleA .ch.c2 { background:var(--r2); border-color:var(--r2); color:#fff; }
+  .styleA .ch.c3 { background:var(--r3); border-color:var(--r3); color:#fff; }
+  .styleA .ch.c4 { background:linear-gradient(135deg,var(--gold1),var(--gold2)); border-color:var(--gold2); color:#5a3d00; }
+  .styleA .ch .b { background:var(--yellow); color:var(--blue); }
+  .styleA .ch.c4 .b { background:var(--blue); color:#FFE08A; }
+
+  /* 안 B: 분류 색은 두고, 금테 + 별 도장 */
+  .styleB .ch.c2, .styleB .ch.c3, .styleB .ch.c4 { background:var(--cat); color:#fff; border:3px solid var(--gold2); }
+  .styleB .ch.c3 { box-shadow:0 0 0 2px #fff inset, 0 0 6px rgba(245,179,1,.7); }
+  .styleB .ch.c4 { background:linear-gradient(135deg,var(--gold1),var(--gold2)); color:#5a3d00; }
+  .styleB .ch .b { background:#fff; color:#C98A00; border:1.5px solid var(--gold2); }
+
+  .legend { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .legend .ch { width:46px; height:36px; cursor:default; }
+  .legend span.t { font-size:.68rem; color:var(--muted); display:block; text-align:center; margin-top:3px; }
+
+  /* 다시 읽기 확인 (화면 안 시트) */
+  .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:flex-end; justify-content:center; z-index:20; }
+  .sheet-bg.on { display:flex; }
+  .sheet { background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:18px 16px 22px; animation:up .18s ease-out; }
+  @keyframes up { from { transform:translateY(30px); opacity:.4; } to { transform:none; opacity:1; } }
+  .sheet h3 { margin:0 0 4px; font-size:1rem; color:var(--blue); }
+  .sheet p { margin:0 0 14px; font-size:.82rem; color:#555; line-height:1.55; }
+  .sheet .btns { display:flex; flex-direction:column; gap:8px; }
+  .sheet button { border:0; border-radius:12px; padding:12px; font-size:.9rem; font-weight:800; cursor:pointer; }
+  .sheet .main { background:var(--yellow); color:var(--blue); }
+  .sheet .sub { background:#F1F3F5; color:#555; }
+  .sheet .sub.red { color:#DC3545; }
+  .sheet .tag { font-size:.68rem; font-weight:600; color:var(--muted); display:block; margin-top:2px; }
+
+  /* 핀 */
+  .pins { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .pin { border-radius:14px; padding:10px 6px; text-align:center; background:#F1F3F5; color:#6c757d; font-weight:800; font-size:.78rem; position:relative; }
+  .pin .medal { width:44px; height:44px; margin:0 auto 6px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.25rem;
+                background:#E1E5EA; color:#fff; }
+  .pin .sm { display:block; font-size:.64rem; font-weight:600; margin-top:3px; color:var(--muted); }
+  .pin .pbar { height:5px; background:#E1E5EA; border-radius:99px; overflow:hidden; margin-top:5px; }
+  .pin .pbar i { display:block; height:100%; background:var(--yellow); }
+  .pin.ready { background:#FFF4D1; color:#7a5300; box-shadow:0 0 0 2px var(--yellow) inset; }
+  .pin.ready .medal { background:var(--yellow); }
+  .round-tag { position:absolute; top:6px; right:6px; background:var(--blue); color:#FFE08A; font-size:.6rem; font-weight:900; border-radius:99px; padding:2px 6px; }
+
+  .shelf-head { display:flex; justify-content:space-between; align-items:center; cursor:pointer; user-select:none; }
+  .shelf-head h2 { margin:0; }
+  .shelf-count { font-size:.75rem; color:var(--muted); }
+  .shelf { margin-top:10px; background:linear-gradient(#FBF7EE,#F5EEDC); border-radius:14px; padding:10px; }
+  .shelf-row-title { font-size:.72rem; font-weight:800; color:#8a6a2a; margin:2px 2px 6px; }
+  .shelf-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding-bottom:8px; margin-bottom:8px; border-bottom:4px solid #E3D3AE; }
+  .shelf-row:last-child { margin-bottom:0; }
+  .medal-s { text-align:center; font-size:.62rem; font-weight:800; color:#5b4a2a; }
+  .medal-s .m { width:40px; height:40px; margin:0 auto 3px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.05rem;
+                box-shadow:0 2px 0 rgba(0,0,0,.12), inset 0 -3px 0 rgba(0,0,0,.12); position:relative; }
+  .medal-s .m b { position:absolute; bottom:-4px; right:-4px; background:var(--blue); color:#FFE08A; font-size:.55rem; border-radius:99px; padding:1px 4px; }
+  .medal-s .dt { display:block; font-weight:600; color:#9a8660; font-size:.58rem; }
+
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--blue); color:#fff; font-size:.8rem; padding:9px 16px; border-radius:999px; display:none; z-index:30; white-space:nowrap; }
+  .foot { font-size:.72rem; color:var(--muted); line-height:1.6; margin:4px 4px 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>📖 다회독 미리보기</h1>
+    <p>한 장을 여러 번 읽으면 버튼이 어떻게 바뀌는지, 받은 핀이 보관함에 어떻게 모이는지 보는 시안이에요. 숫자와 날짜는 모두 예시예요.<br>
+      장 버튼을 직접 눌러 보세요.</p>
+  </div>
+
+  <!-- 1. 장 버튼 -->
+  <div class="card" id="chCard">
+    <h2>① 장 버튼 색</h2>
+    <div class="seg" id="styleSeg">
+      <button class="on" data-s="A">A안 · 진한 색으로</button>
+      <button data-s="B">B안 · 금테 도장</button>
+    </div>
+    <div class="seg" id="bookSeg">
+      <button class="on" data-b="0">창세기</button>
+      <button data-b="1">사무엘상</button>
+      <button data-b="2">마태복음</button>
+    </div>
+
+    <div class="prog" id="prog"></div>
+    <div class="grid styleA" id="grid"></div>
+
+    <div class="legend styleA" id="legend"></div>
+    <p class="hint" id="styleHint"></p>
+  </div>
+
+  <!-- 2. 핀 -->
+  <div class="card">
+    <h2>② 핀</h2>
+    <div class="seg" id="kidSeg">
+      <button class="on" data-k="0">1독 하는 중인 친구</button>
+      <button data-k="1">2독 하는 중인 친구</button>
+    </div>
+    <div style="font-size:.8rem;font-weight:800;color:var(--blue);margin:2px 0 8px;">🎯 지금 도전 중인 핀</div>
+    <div class="pins" id="pins"></div>
+    <p class="hint" id="pinHint"></p>
+  </div>
+
+  <div class="card">
+    <div class="shelf-head" id="shelfHead">
+      <h2>🏆 핀 보관함</h2><span class="shelf-count" id="shelfCount"></span>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+
+  <p class="foot">· 실제 앱에는 아직 들어가지 않은 시안이에요. 이 화면에서 누른 것은 저장되지 않아요.<br>
+    · 2독부터는 <strong>구약 · 신약 · 통독</strong> 핀만 받아요. 1독 때 받은 핀은 보관함에 모여요.</p>
+</div>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <h3 id="sheetTitle"></h3>
+    <p id="sheetText"></p>
+    <div class="btns">
+      <button class="main" id="sheetMain"></button>
+      <button class="sub red" id="sheetUndo"></button>
+      <button class="sub" id="sheetClose">닫기</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const BOOKS = [
+    { name:'창세기', cat:'모세오경', chapters:50 },
+    { name:'사무엘상', cat:'역사서', chapters:31 },
+    { name:'마태복음', cat:'복음서', chapters:28 }
+  ];
+  const DATES = ['10/3','10/9','10/15','10/22','11/2','11/9','11/16','11/23','11/30','12/1'];
+  let seed = 5; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  // 예시: 대부분 1번, 앞쪽은 2번, 몇 장은 3~4번
+  const counts = BOOKS.map((b, bi) => Array.from({ length:b.chapters }, (_, i) => {
+    if (bi === 0) return i < 17 ? (i === 0 ? 4 : (i < 3 ? 3 : 2)) : 1;
+    if (bi === 1) return i < 6 ? 2 : (i < 25 ? 1 : 0);
+    return i < 2 ? 3 : (i < 9 ? 2 : 1);
+  }));
+  const lastDate = BOOKS.map(b => Array.from({ length:b.chapters }, () => DATES[Math.floor(rnd() * DATES.length)]));
+
+  let style = 'A', bookIdx = 0, kid = 0;
+  const $ = id => document.getElementById(id);
+  const badge = c => c >= 4 ? '★' + c : ['', '', '②', '③'][c];
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 1800);
+  }
+
+  function chHtml(c, n, d, cat) {
+    const cls = c === 0 ? '' : 'c' + Math.min(c, 4);
+    return `<div class="ch ${cls}" style="--cat:var(--cat-${cat})"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${c >= 2 ? `<span class="b">${badge(c)}</span>` : ''}</div>`;
+  }
+
+  function render() {
+    const b = BOOKS[bookIdx], cs = counts[bookIdx];
+    const grid = $('grid');
+    grid.className = 'grid style' + style;
+    grid.innerHTML = cs.map((c, i) => chHtml(c, i + 1, lastDate[bookIdx][i], b.cat)).join('');
+    [...grid.children].forEach((el, i) => el.onclick = () => tap(i));
+
+    // 진행: 1독, 2독(1독을 다 했을 때부터)
+    const r1 = cs.filter(c => c >= 1).length, r2 = cs.filter(c => c >= 2).length, r3 = cs.filter(c => c >= 3).length;
+    const row = (lbl, v, color, done) => `<div class="prog-row"><span class="lbl">${lbl}</span><span class="bar"><i style="width:${v / b.chapters * 100}%;background:${color}"></i></span><span class="num">${done ? '완료 ✓' : `${v}/${b.chapters}장`}</span></div>`;
+    let h = row('1독', r1, `var(--cat-${b.cat})`, r1 === b.chapters);
+    if (r2 > 0 || r1 === b.chapters) h += row('2독', r2, style === 'A' ? 'var(--r2)' : 'var(--gold2)', r2 === b.chapters);
+    if (r3 > 0) h += row('3독', r3, style === 'A' ? 'var(--r3)' : 'var(--gold2)', r3 === b.chapters);
+    $('prog').innerHTML = `<div style="font-size:.86rem;font-weight:800;margin-bottom:6px;">${b.name} <span style="font-size:.72rem;color:var(--muted);font-weight:600;">· ${b.cat}</span></div>` + h;
+
+    const lg = $('legend');
+    lg.className = 'legend style' + style;
+    lg.innerHTML = [0, 1, 2, 3, 4].map(c => `<div>${chHtml(c, 7, '12/1', b.cat)}<span class="t">${c === 0 ? '안 읽음' : c >= 4 ? '4번 이상' : c + '번'}</span></div>`).join('');
+    $('styleHint').innerHTML = style === 'A'
+      ? '<strong>A안</strong>: 1번은 지금처럼 분류 색, 2번은 <strong>남색</strong>, 3번은 <strong>진보라</strong>, 4번부터 <strong>금색</strong>. 어느 책이든 두 번째부터는 확 달라 보여요.'
+      : '<strong>B안</strong>: 분류 색은 그대로 두고, 2번부터 <strong>금테 + ②③ 도장</strong>. 4번부터는 금색. 책 색깔은 유지되지만 A안보다 덜 눈에 띄어요.';
+  }
+
+  // 장 누르기: 안 읽은 장 → 1번째, 읽은 장 → 화면 안 확인창
+  let sheetIdx = -1;
+  function tap(i) {
+    const cs = counts[bookIdx];
+    if (cs[i] === 0) { cs[i] = 1; lastDate[bookIdx][i] = '오늘'; render(); toast('띠링! 1번째로 읽었어요'); return; }
+    sheetIdx = i;
+    const n = cs[i] + 1;
+    $('sheetTitle').textContent = `${BOOKS[bookIdx].name} ${i + 1}장을 또 읽었어요? 📖`;
+    $('sheetText').innerHTML = `지금까지 <strong>${cs[i]}번</strong> 읽은 장이에요. (마지막 ${lastDate[bookIdx][i]})`;
+    $('sheetMain').innerHTML = `${n}번째로 기록하기 ✨`;
+    $('sheetUndo').innerHTML = `마지막 기록 지우기<span class="tag">실제 앱에서는 오늘 누른 기록일 때만 나와요</span>`;
+    $('sheetBg').classList.add('on');
+  }
+  $('sheetMain').onclick = () => { const cs = counts[bookIdx]; cs[sheetIdx]++; lastDate[bookIdx][sheetIdx] = '오늘'; closeSheet(); render(); toast(`${cs[sheetIdx]}번째로 기록했어요!`); };
+  $('sheetUndo').onclick = () => { counts[bookIdx][sheetIdx]--; closeSheet(); render(); toast('마지막 기록을 지웠어요'); };
+  $('sheetClose').onclick = closeSheet;
+  $('sheetBg').onclick = e => { if (e.target === $('sheetBg')) closeSheet(); };
+  function closeSheet() { $('sheetBg').classList.remove('on'); }
+
+  // ===== 핀 =====
+  const CAT_COLOR = { '모세오경':'#81C784','역사서':'#64B5F6','시가서':'#FFD54F','예언서':'#BA68C8','복음서':'#FF8A65','사도행전':'#4DD0E1','서신서':'#9575CD','계시록':'#F06292','구약':'#00A896','신약':'#E66767','통독':'#1D3557' };
+  const ICON = { '구약':'📜','신약':'✝️','통독':'📖' };
+  const KIDS = [
+    { // 1독 중: 받은 핀은 보관함, 나머지가 도전 중
+      challenge: [
+        { pin:'시가서', read:180, total:243 }, { pin:'예언서', read:40, total:250 }, { pin:'서신서', read:121, total:121, ready:true },
+        { pin:'계시록', read:0, total:22 }, { pin:'구약', read:617, total:929 }, { pin:'신약', read:210, total:260 }, { pin:'통독', read:827, total:1189 }
+      ],
+      shelf: [ { round:1, year:2026, pins:[['모세오경','10/26'],['역사서','11/23'],['복음서','11/9'],['사도행전','11/30']] } ],
+      hint:'1독 하는 동안은 지금처럼 분류 핀을 받아요. 받은 핀은 위에서 사라지고 보관함으로 가요. 노란 칸은 다 읽어서 선생님께 받을 차례인 핀이에요.'
+    },
+    { // 2독 중
+      challenge: [ { pin:'구약', round:2, read:312, total:929 }, { pin:'신약', round:2, read:260, total:260, ready:true }, { pin:'통독', round:2, read:572, total:1189 } ],
+      shelf: [
+        { round:1, year:2026, pins:[['모세오경','3/8'],['역사서','5/17'],['시가서','6/21'],['예언서','8/30'],['복음서','9/13'],['사도행전','9/27'],['서신서','10/18'],['계시록','10/25'],['구약','8/30'],['신약','10/25'],['통독','10/25']] }
+      ],
+      hint:'2독부터는 <strong>구약 · 신약 · 통독</strong> 핀만 받아요. 1독 때 받은 11개 핀은 보관함 "1독" 칸에 모여 있어요.'
+    }
+  ];
+
+  function renderPins() {
+    const k = KIDS[kid];
+    $('pins').innerHTML = k.challenge.map(p => {
+      const pct = Math.round(p.read / p.total * 100);
+      return `<div class="pin ${p.ready ? 'ready' : ''}">${p.round ? `<span class="round-tag">${p.round}독</span>` : ''}
+        <div class="medal" style="${p.ready ? '' : `background:${CAT_COLOR[p.pin]};opacity:.35`}">${ICON[p.pin] || '🏅'}</div>
+        ${p.pin}${p.round ? ` ${p.round}독` : ''}
+        <span class="sm">${p.ready ? '선생님께 받을 차례! 🎉' : `${p.read}/${p.total}장 · ${pct}%`}</span>
+        ${p.ready ? '' : `<div class="pbar"><i style="width:${pct}%"></i></div>`}</div>`;
+    }).join('');
+    $('pinHint').innerHTML = k.hint;
+
+    let total = 0;
+    $('shelf').innerHTML = k.shelf.map(s => {
+      total += s.pins.length;
+      return `<div class="shelf-row-title">${s.round}독 · ${s.year}</div><div class="shelf-row">` +
+        s.pins.map(([p, d]) => `<div class="medal-s"><div class="m" style="background:${CAT_COLOR[p]}">${ICON[p] || '🏅'}${s.round >= 2 ? `<b>${s.round}</b>` : ''}</div>${p}<span class="dt">${d}</span></div>`).join('') +
+        `</div>`;
+    }).join('');
+    $('shelfCount').textContent = `${total}개`;
+  }
+
+  $('styleSeg').onclick = e => { const s = e.target.dataset.s; if (!s) return; style = s; [...$('styleSeg').children].forEach(x => x.classList.toggle('on', x.dataset.s === s)); render(); };
+  $('bookSeg').onclick = e => { const b = e.target.dataset.b; if (b === undefined) return; bookIdx = +b; [...$('bookSeg').children].forEach(x => x.classList.toggle('on', x.dataset.b === b)); render(); };
+  $('kidSeg').onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; kid = +k; [...$('kidSeg').children].forEach(x => x.classList.toggle('on', x.dataset.k === k)); renderPins(); };
+
+  render();
+  renderPins();
+</script>
+</body>
+</html>
