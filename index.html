@@ -2975,7 +2975,7 @@
         const ok = isPinApplicable(pin, group);
         let html = '';
         if (ok && granted.includes(pin)) html = `<span class="got">🏅 ${escapeHtml(pinLabel(pin))} 핀 받음</span>`;
-        else if (ok && pending.includes(pin)) html = `<span class="ready">🎁 핀 받을 차례!</span>`;
+        else if (ok && pending.includes(pin)) html = `<span class="ready">🏅 핀 받을 차례!</span>`;
         else if (ok && stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates)) html = `<span class="wait">통독 핀은 내년에</span>`;
         el.innerHTML = html;
         el.style.display = html ? '' : 'none';
@@ -3486,7 +3486,7 @@
               <div class="bar"><i style="width:${stats.totalPercent}%"></i></div>
               <div class="meta">${stats.round > 1 ? `${stats.round}독 ` : ''}${stats.totalRead}/${stats.totalChapters}장 (${stats.totalPercent}%) · 마지막 ${last ? getShortDateStr(last) : '-'}</div>
             </div>
-            ${pendingN ? `<span class="pend" title="받을 차례인 핀">🎁 ${pendingN}</span>` : ''}
+            ${pendingN ? `<span class="pend" title="받을 차례인 핀">🏅 ${pendingN}</span>` : ''}
             <i class="fa-solid fa-chevron-down chev"></i>
           </div>
           <div class="admin-detail">
