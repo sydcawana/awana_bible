@@ -50,15 +50,17 @@
       --nt-color: #E66767;         
       --read-green: #68C496;       
 
-      /* 파스텔톤 완독/체크 포인트 색상 */
-      --cat-bg-모세오경: #E8F5E9; --cat-text-모세오경: #1B5E20; --cat-point-모세오경: #81C784;
-      --cat-bg-역사서: #E3F2FD; --cat-text-역사서: #0D47A1; --cat-point-역사서: #64B5F6;
-      --cat-bg-시가서: #FFFDE7; --cat-text-시가서: #F57F17; --cat-point-시가서: #FFD54F;
-      --cat-bg-예언서: #F3E5F5; --cat-text-예언서: #4A148C; --cat-point-예언서: #BA68C8;
-      --cat-bg-복음서: #FBE9E7; --cat-text-복음서: #BF360C; --cat-point-복음서: #FF8A65;
-      --cat-bg-사도행전: #E0F7FA; --cat-text-사도행전: #006064; --cat-point-사도행전: #4DD0E1;
-      --cat-bg-서신서: #EDE7F6; --cat-text-서신서: #311B92; --cat-point-서신서: #9575CD;
-      --cat-bg-계시록: #FCE4EC; --cat-text-계시록: #880E4F; --cat-point-계시록: #F06292;
+      /* 분류 색 (배너와 어울리는 맑은 파스텔, V12.1)
+         bg: 아주 연한 바탕 / text: 글씨 / point: 1번 읽음 / 2: 2번 읽음 / 3: 3번 이상
+         색 값은 아래 스크립트의 CAT_SHADES와 같아야 한다 */
+      --cat-bg-모세오경: #E3F8E8; --cat-text-모세오경: #1E6730; --cat-point-모세오경: #AEEABD; --cat-2-모세오경: #6ED889; --cat-3-모세오경: #3DB85C;
+      --cat-bg-역사서: #DFEFFB; --cat-text-역사서: #1E4867; --cat-point-역사서: #A4D3F4; --cat-2-역사서: #5CAFEB; --cat-3-역사서: #2589D0;
+      --cat-bg-시가서: #FEF7DC; --cat-text-시가서: #67481E; --cat-point-시가서: #FBE074; --cat-2-시가서: #FAB62E; --cat-3-시가서: #F0800F;
+      --cat-bg-예언서: #F0E3F7; --cat-text-예언서: #4E1E67; --cat-point-예언서: #D5B0E8; --cat-2-예언서: #B471D6; --cat-3-예언서: #8E41B4;
+      --cat-bg-복음서: #FDE5DD; --cat-text-복음서: #67301E; --cat-point-복음서: #FAB59E; --cat-2-복음서: #F67A51; --cat-3-복음서: #DF4816;
+      --cat-bg-사도행전: #E2F8F8; --cat-text-사도행전: #1E6767; --cat-point-사도행전: #ADEBEB; --cat-2-사도행전: #6CDADA; --cat-3-사도행전: #3BBABA;
+      --cat-bg-서신서: #FBDFEB; --cat-text-서신서: #671E3C; --cat-point-서신서: #F4A4C5; --cat-2-서신서: #EB5C97; --cat-3-서신서: #D0256C;
+      --cat-bg-계시록: #E5E2F9; --cat-text-계시록: #2A1E67; --cat-point-계시록: #B6ABED; --cat-2-계시록: #7B68DF; --cat-3-계시록: #4C35C0;
 
       --pt-ot-main: #E0F2F1;
       --pt-nt-main: #FFEBEE;
@@ -245,29 +247,29 @@
     .book-pin-badge { position: absolute; top: 1px; right: 2px; font-size: 0.6rem; line-height: 1; }
 
     /* 부드러운 완독 색상 */
-    .book-card-모세오경 { background-color: var(--cat-bg-모세오경); color: var(--cat-text-모세오경); border-color: #C8E6C9; }
-    .book-card-모세오경.completed-book { background-color: var(--cat-point-모세오경) !important; color: #FFF !important; }
+    .book-card-모세오경 { background-color: var(--cat-bg-모세오경); color: var(--cat-text-모세오경); border-color: var(--cat-point-모세오경); }
+    .book-card-모세오경.completed-book { background-color: var(--cat-point-모세오경) !important; color: var(--cat-text-모세오경) !important; }
 
-    .book-card-역사서 { background-color: var(--cat-bg-역사서); color: var(--cat-text-역사서); border-color: #BBDEFB; }
-    .book-card-역사서.completed-book { background-color: var(--cat-point-역사서) !important; color: #FFF !important; }
+    .book-card-역사서 { background-color: var(--cat-bg-역사서); color: var(--cat-text-역사서); border-color: var(--cat-point-역사서); }
+    .book-card-역사서.completed-book { background-color: var(--cat-point-역사서) !important; color: var(--cat-text-역사서) !important; }
 
-    .book-card-시가서 { background-color: var(--cat-bg-시가서); color: var(--cat-text-시가서); border-color: #FFF59D; }
-    .book-card-시가서.completed-book { background-color: var(--cat-point-시가서) !important; color: #333 !important; font-weight: bold; }
+    .book-card-시가서 { background-color: var(--cat-bg-시가서); color: var(--cat-text-시가서); border-color: var(--cat-point-시가서); }
+    .book-card-시가서.completed-book { background-color: var(--cat-point-시가서) !important; color: var(--cat-text-시가서) !important; }
 
-    .book-card-예언서 { background-color: var(--cat-bg-예언서); color: var(--cat-text-예언서); border-color: #E1BEE7; }
-    .book-card-예언서.completed-book { background-color: var(--cat-point-예언서) !important; color: #FFF !important; }
+    .book-card-예언서 { background-color: var(--cat-bg-예언서); color: var(--cat-text-예언서); border-color: var(--cat-point-예언서); }
+    .book-card-예언서.completed-book { background-color: var(--cat-point-예언서) !important; color: var(--cat-text-예언서) !important; }
 
-    .book-card-복음서 { background-color: var(--cat-bg-복음서); color: var(--cat-text-복음서); border-color: #FFCCBC; }
-    .book-card-복음서.completed-book { background-color: var(--cat-point-복음서) !important; color: #FFF !important; }
+    .book-card-복음서 { background-color: var(--cat-bg-복음서); color: var(--cat-text-복음서); border-color: var(--cat-point-복음서); }
+    .book-card-복음서.completed-book { background-color: var(--cat-point-복음서) !important; color: var(--cat-text-복음서) !important; }
 
-    .book-card-사도행전 { background-color: var(--cat-bg-사도행전); color: var(--cat-text-사도행전); border-color: #B2EBF2; }
-    .book-card-사도행전.completed-book { background-color: var(--cat-point-사도행전) !important; color: #FFF !important; }
+    .book-card-사도행전 { background-color: var(--cat-bg-사도행전); color: var(--cat-text-사도행전); border-color: var(--cat-point-사도행전); }
+    .book-card-사도행전.completed-book { background-color: var(--cat-point-사도행전) !important; color: var(--cat-text-사도행전) !important; }
 
-    .book-card-서신서 { background-color: var(--cat-bg-서신서); color: var(--cat-text-서신서); border-color: #D1C4E9; }
-    .book-card-서신서.completed-book { background-color: var(--cat-point-서신서) !important; color: #FFF !important; }
+    .book-card-서신서 { background-color: var(--cat-bg-서신서); color: var(--cat-text-서신서); border-color: var(--cat-point-서신서); }
+    .book-card-서신서.completed-book { background-color: var(--cat-point-서신서) !important; color: var(--cat-text-서신서) !important; }
 
-    .book-card-계시록 { background-color: var(--cat-bg-계시록); color: var(--cat-text-계시록); border-color: #F8BBD0; }
-    .book-card-계시록.completed-book { background-color: var(--cat-point-계시록) !important; color: #FFF !important; }
+    .book-card-계시록 { background-color: var(--cat-bg-계시록); color: var(--cat-text-계시록); border-color: var(--cat-point-계시록); }
+    .book-card-계시록.completed-book { background-color: var(--cat-point-계시록) !important; color: var(--cat-text-계시록) !important; }
 
     /* 장 체크 버튼: 가로 7개 */
     .chapter-grid-7 {
@@ -309,6 +311,50 @@
       color: rgba(255,255,255,0.85);
     }
 
+    /* 내 이름 줄: 왼쪽(소속·이름·통계)과 오른쪽(아이콘 3개)을 같은 높이로 가운데 정렬 */
+    .profile-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .profile-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .profile-who .badge { flex: none; }
+    .profile-tools { display: flex; gap: 6px; flex: none; }
+    .profile-btn { height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; padding-top: 0; padding-bottom: 0; flex: none; }
+    .profile-icon { width: 34px; padding: 0; font-size: .9rem; }
+    .profile-stats-toggle { color: #6C757D; font-size: .78rem; font-weight: 600; margin-top: 10px; padding-top: 8px !important; border-top: 1px solid #F1F3F5 !important; border-radius: 0; }
+
+    /* 다회독 (V12.1) */
+    .chapter-btn-box { position: relative; transition: transform .08s; }
+    .chapter-btn-box:active { transform: scale(.94); }
+    .chapter-btn-box.past-round { opacity: .35; }            /* 통독 후: 지난 회독에서만 읽은 장 */
+    .read-dots { position: absolute; top: 3px; right: 4px; display: flex; gap: 2px; line-height: 1; }
+    .read-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; display: block; }
+    .read-star { position: absolute; top: 2px; right: 3px; font-size: .55rem; color: #FFD54F; font-weight: 800; line-height: 1; }
+    .chapter-btn-box.range-start { outline: 3px solid var(--awana-yellow); outline-offset: 1px; z-index: 2; }
+    #chapterGrid.picking .chapter-btn-box { outline: 1px dashed #FFB703; outline-offset: -1px; }
+    .range-btn { font-size: .75rem; }
+    .range-btn.on { background: var(--awana-yellow); border-color: var(--awana-yellow); color: var(--awana-blue); }
+    .range-msg { font-size: .74rem; font-weight: 700; color: #7a5300; margin: -2px 0 6px; }
+    .book-card-mobile { position: relative; }
+    .book-card-mobile.past-round { opacity: .45; }
+    .book-card-mobile .read-dots i { background: #fff; }
+
+    /* 핀: 도전 중 / 핀 보관함 */
+    .pin-section-title { font-size: .78rem; font-weight: 800; color: var(--awana-blue); margin: 8px 0 6px; }
+    .pin-goal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .pin-goal { border-radius: 8px; padding: 5px 2px; text-align: center; font-size: .66rem; font-weight: 800; line-height: 1.2; word-break: keep-all; background: #F1F3F5; color: #6C757D; }
+    .pin-goal small { display: block; font-size: .56rem; font-weight: 600; margin-top: 2px; opacity: .85; }
+    .pin-goal.ready { background: #FFE8A1; color: #5a4000; box-shadow: 0 0 0 2px #FFB703 inset; }
+    .pin-goal.wait { background: #F8F9FA; color: #ADB5BD; }
+    .pin-shelf { background: linear-gradient(#FBF7EE, #F5EEDC); border-radius: 12px; padding: 8px; }
+    .pin-shelf-title { font-size: .7rem; font-weight: 800; color: #8a6a2a; margin: 2px 2px 6px; }
+    .pin-shelf-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 4px solid #E3D3AE; }
+    .pin-shelf-row:last-child { margin-bottom: 0; }
+    .pin-medal { text-align: center; font-size: .6rem; font-weight: 800; color: #5b4a2a; word-break: keep-all; }
+    .pin-medal .m { width: 34px; height: 34px; margin: 0 auto 3px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .95rem; position: relative;
+      box-shadow: 0 2px 0 rgba(0,0,0,.12), inset 0 -3px 0 rgba(0,0,0,.1); }
+    .pin-medal .m b { position: absolute; bottom: -4px; right: -6px; background: var(--awana-blue); color: #FFE08A; font-size: .5rem; border-radius: 99px; padding: 1px 4px; }
+    .pin-medal .dt { display: block; font-weight: 600; color: #9a8660; font-size: .55rem; }
+    .finish-card { background: #fff; border: 1.5px solid #E3D3AE; border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; font-size: .75rem; color: #5b4a2a; }
+    .finish-card span { display: block; font-size: .62rem; color: #9a8660; margin-top: 1px; }
+
     .recent-highlight {
       outline: 3px solid #FF7043;
       outline-offset: 2px;
@@ -348,14 +394,14 @@
       margin-top: -6px;
     }
 
-    .chapter-theme-모세오경.read { background-color: var(--cat-point-모세오경); color: white; border-color: var(--cat-point-모세오경); }
-    .chapter-theme-역사서.read { background-color: var(--cat-point-역사서); color: white; border-color: var(--cat-point-역사서); }
-    .chapter-theme-시가서.read { background-color: var(--cat-point-시가서); color: #333; border-color: var(--cat-point-시가서); }
-    .chapter-theme-예언서.read { background-color: var(--cat-point-예언서); color: white; border-color: var(--cat-point-예언서); }
-    .chapter-theme-복음서.read { background-color: var(--cat-point-복음서); color: white; border-color: var(--cat-point-복음서); }
-    .chapter-theme-사도행전.read { background-color: var(--cat-point-사도행전); color: white; border-color: var(--cat-point-사도행전); }
-    .chapter-theme-서신서.read { background-color: var(--cat-point-서신서); color: white; border-color: var(--cat-point-서신서); }
-    .chapter-theme-계시록.read { background-color: var(--cat-point-계시록); color: white; border-color: var(--cat-point-계시록); }
+    .chapter-theme-모세오경.read { background-color: var(--cat-point-모세오경); color: var(--cat-text-모세오경); border-color: var(--cat-point-모세오경); }
+    .chapter-theme-역사서.read { background-color: var(--cat-point-역사서); color: var(--cat-text-역사서); border-color: var(--cat-point-역사서); }
+    .chapter-theme-시가서.read { background-color: var(--cat-point-시가서); color: var(--cat-text-시가서); border-color: var(--cat-point-시가서); }
+    .chapter-theme-예언서.read { background-color: var(--cat-point-예언서); color: var(--cat-text-예언서); border-color: var(--cat-point-예언서); }
+    .chapter-theme-복음서.read { background-color: var(--cat-point-복음서); color: var(--cat-text-복음서); border-color: var(--cat-point-복음서); }
+    .chapter-theme-사도행전.read { background-color: var(--cat-point-사도행전); color: var(--cat-text-사도행전); border-color: var(--cat-point-사도행전); }
+    .chapter-theme-서신서.read { background-color: var(--cat-point-서신서); color: var(--cat-text-서신서); border-color: var(--cat-point-서신서); }
+    .chapter-theme-계시록.read { background-color: var(--cat-point-계시록); color: var(--cat-text-계시록); border-color: var(--cat-point-계시록); }
 
     .progress-title { font-size: 0.8rem; font-weight: bold; color: #6C757D; }
     .sub-ratio { font-size: 0.78rem; color: #6C757D; font-weight: 600; }
@@ -374,14 +420,14 @@
       transition: all 0.2s;
     }
     .category-filter-btn.cat-전체.active { background-color: var(--awana-blue); color: white; border-color: var(--awana-blue); }
-    .category-filter-btn.cat-모세오경.active { background-color: var(--cat-bg-모세오경); color: var(--cat-text-모세오경); border-color: #81C784; }
-    .category-filter-btn.cat-역사서.active { background-color: var(--cat-bg-역사서); color: var(--cat-text-역사서); border-color: #64B5F6; }
-    .category-filter-btn.cat-시가서.active { background-color: var(--cat-bg-시가서); color: var(--cat-text-시가서); border-color: #FFF176; }
-    .category-filter-btn.cat-예언서.active { background-color: var(--cat-bg-예언서); color: var(--cat-text-예언서); border-color: #BA68C8; }
-    .category-filter-btn.cat-복음서.active { background-color: var(--cat-bg-복음서); color: var(--cat-text-복음서); border-color: #FF8A65; }
-    .category-filter-btn.cat-사도행전.active { background-color: var(--cat-bg-사도행전); color: var(--cat-text-사도행전); border-color: #4DD0E1; }
-    .category-filter-btn.cat-서신서.active { background-color: var(--cat-bg-서신서); color: var(--cat-text-서신서); border-color: #9575CD; }
-    .category-filter-btn.cat-계시록.active { background-color: var(--cat-bg-계시록); color: var(--cat-text-계시록); border-color: #F06292; }
+    .category-filter-btn.cat-모세오경.active { background-color: var(--cat-bg-모세오경); color: var(--cat-text-모세오경); border-color: var(--cat-3-모세오경); }
+    .category-filter-btn.cat-역사서.active { background-color: var(--cat-bg-역사서); color: var(--cat-text-역사서); border-color: var(--cat-3-역사서); }
+    .category-filter-btn.cat-시가서.active { background-color: var(--cat-bg-시가서); color: var(--cat-text-시가서); border-color: var(--cat-3-시가서); }
+    .category-filter-btn.cat-예언서.active { background-color: var(--cat-bg-예언서); color: var(--cat-text-예언서); border-color: var(--cat-3-예언서); }
+    .category-filter-btn.cat-복음서.active { background-color: var(--cat-bg-복음서); color: var(--cat-text-복음서); border-color: var(--cat-3-복음서); }
+    .category-filter-btn.cat-사도행전.active { background-color: var(--cat-bg-사도행전); color: var(--cat-text-사도행전); border-color: var(--cat-3-사도행전); }
+    .category-filter-btn.cat-서신서.active { background-color: var(--cat-bg-서신서); color: var(--cat-text-서신서); border-color: var(--cat-3-서신서); }
+    .category-filter-btn.cat-계시록.active { background-color: var(--cat-bg-계시록); color: var(--cat-text-계시록); border-color: var(--cat-3-계시록); }
 
     .nav-tabs .nav-link.tab-ot.active { background-color: var(--pt-ot-main) !important; color: #00695C !important; border-color: #B2DFDB #B2DFDB transparent !important; }
     .nav-tabs .nav-link.tab-nt.active { background-color: var(--pt-nt-main) !important; color: #C62828 !important; border-color: #FFCDD2 #FFCDD2 transparent !important; }
@@ -748,40 +794,40 @@
 
       <!-- 내 프로필 & 상단 바 -->
       <div class="card card-custom p-3 mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div class="d-flex align-items-center gap-2">
+        <div class="profile-bar">
+          <div class="profile-who">
             <span class="badge" id="dispGroup">스팍스</span>
-            <h4 class="d-inline mb-0 fw-bold" id="dispName">홍길동</h4>
-            <button class="btn btn-outline-primary btn-sm px-2 py-1 fw-bold ms-1" onclick="toggleUserStatsModal()" style="font-size:0.78rem;">
+            <h4 class="mb-0 fw-bold text-truncate" id="dispName">홍길동</h4>
+            <button class="btn btn-outline-primary profile-btn fw-bold px-2" onclick="toggleUserStatsModal()" style="font-size:0.78rem;">
               <i class="fa-solid fa-chart-pie me-1"></i>통계
             </button>
           </div>
-          <div class="d-flex gap-1">
-            <button class="btn btn-outline-secondary btn-sm" onclick="openMyPwModal(false)" title="비밀번호 바꾸기"><i class="fa-solid fa-key"></i></button>
-            <button class="btn btn-outline-secondary btn-sm" id="soundToggleBtn" onclick="toggleSound()" title="효과음 켜기/끄기"><i class="fa-solid fa-volume-high"></i></button>
-            <button class="btn btn-outline-danger btn-sm" onclick="confirmLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+          <div class="profile-tools">
+            <button class="btn btn-outline-secondary profile-btn profile-icon" onclick="openMyPwModal(false)" title="비밀번호 바꾸기"><i class="fa-solid fa-key"></i></button>
+            <button class="btn btn-outline-secondary profile-btn profile-icon" id="soundToggleBtn" onclick="toggleSound()" title="효과음 켜기/끄기"><i class="fa-solid fa-volume-high"></i></button>
+            <button class="btn btn-outline-danger profile-btn profile-icon" onclick="confirmLogout()" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></button>
           </div>
         </div>
 
-        <button type="button" class="btn p-0 border-0 bg-transparent w-100 d-flex justify-content-center align-items-center gap-1" onclick="toggleReadingStats()" id="readingStatsToggleBtn" style="color:#6C757D; font-size:0.78rem; font-weight:600;">
-          <span>구약 / 신약 / 신구약 통독 비율</span>
+        <button type="button" class="btn p-0 border-0 bg-transparent w-100 d-flex justify-content-center align-items-center gap-1 profile-stats-toggle" onclick="toggleReadingStats()" id="readingStatsToggleBtn">
+          <span id="readingStatsLabel">구약 / 신약 / 신구약 통독 비율</span>
           <i class="fa-solid fa-chevron-down" id="readingStatsChevron"></i>
         </button>
 
         <div id="readingStatsWrapper" style="display:none;">
           <div class="row text-center my-2 g-1">
             <div class="col-4">
-              <div class="progress-title">구약</div>
+              <div class="progress-title" id="otTitle">구약</div>
               <h5 class="fw-bold text-ot mt-1 mb-0" id="otPercent">0%</h5>
               <div class="sub-ratio" id="otRatio">0 / 929장</div>
             </div>
             <div class="col-4">
-              <div class="progress-title">신약</div>
+              <div class="progress-title" id="ntTitle">신약</div>
               <h5 class="fw-bold text-nt mt-1 mb-0" id="ntPercent">0%</h5>
               <div class="sub-ratio" id="ntRatio">0 / 260장</div>
             </div>
             <div class="col-4">
-              <div class="progress-title">신구약</div>
+              <div class="progress-title" id="totalTitle">신구약</div>
               <h5 class="fw-bold text-danger mt-1 mb-0" id="totalPercent">0%</h5>
               <div class="sub-ratio" id="totalRatio">0 / 1189장</div>
             </div>
@@ -803,14 +849,8 @@
           <i class="fa-solid fa-chevron-down text-muted" id="pinDashboardChevron"></i>
         </button>
         <div id="pinDashboardWrapper" style="display:none;">
-          <div class="d-flex justify-content-end my-2">
-            <span class="text-muted" style="font-size: 0.68rem;">
-              <span class="badge bg-secondary">완독 전</span>
-              <span class="badge bg-warning text-dark">핀 수령 전</span>
-              <span class="badge" style="background-color: var(--read-green);">핀 수령</span>
-            </span>
-          </div>
-          <div class="d-flex flex-column gap-1" id="pinDashboard"></div>
+          <!-- 🎯 도전 중인 핀 + 🏆 핀 보관함 (updateProgressAndPins가 그린다) -->
+          <div id="pinDashboard"></div>
         </div>
       </div>
 
@@ -838,11 +878,13 @@
               <h6 class="fw-bold d-inline me-1 mb-0" id="selectedBookTitle">창세기</h6>
               <span class="badge bg-secondary small" id="bookProgressText">0 / 50장</span>
             </div>
-            <div>
+            <div class="d-flex flex-nowrap">
+              <button class="btn btn-xs btn-outline-secondary me-1 py-1 px-2 range-btn" id="rangeBtn" onclick="toggleRangeMode()">📚 여러 장</button>
               <button class="btn btn-xs btn-outline-primary me-1 py-1 px-2" id="selectAllBtn" onclick="toggleSelectAllCurrentBook()" style="font-size:0.75rem;">전체 선택</button>
               <button class="btn btn-xs btn-outline-secondary py-1 px-2" onclick="closeChapterDetail()" style="font-size:0.75rem;"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>
+          <div class="range-msg" id="rangeMsg" style="display:none;"></div>
 
           <div id="chapterGrid" class="chapter-grid-7"></div>
         </div>
@@ -897,7 +939,8 @@
             <div class="mb-2"><i class="fa-solid fa-circle-info me-1"></i>성경을 완독하여 <strong>핀을 받을 대상자</strong> 목록입니다.</div>
             <div class="mb-2" style="word-break:keep-all;">
               • <strong>앞으로 받을 핀</strong>은 체크하지 말고 <strong>어쩜조아에서 시상</strong>하세요. 시상하면 여기도 자동으로 지급완료됩니다.<br>
-              • <strong>이미 예전에 받은 핀</strong>만 여기서 체크하고 업데이트를 누르세요. 어쩜조아 시상 대기에서 빠집니다. (어쩜조아 시상 기록에는 남지 않습니다)
+              • <strong>이미 예전에 받은 핀</strong>만 여기서 체크하고 업데이트를 누르세요. 어쩜조아 시상 대기에서 빠집니다. (어쩜조아 시상 기록에는 남지 않습니다)<br>
+              • <strong>2독 핀</strong>(구약 2독·신약 2독·신구약 2독 등)은 어쩜조아에 없으니 <strong>여기서 체크하고 업데이트</strong>하세요. 통독(신구약) 핀은 한 해에 한 번만 대기에 나타납니다.
             </div>
             <div id="ozzmStatusLine" class="mb-2" style="display:none; font-size:0.78rem;"></div>
             <div class="d-flex gap-1">
@@ -1293,6 +1336,29 @@
       return group === '선생님' ? ['구약', '신약', '신구약'] : ALL_PIN_CATEGORIES;
     }
 
+    // ===== 다회독 핀 (V12.1) =====
+    // 2독부터는 '구약 2독' · '신약 2독' · '신구약 2독' 핀만 (학생·선생님 모두). 이름 규칙은 Code.gs의 ROUND_PIN_RE_와 같아야 한다.
+    const ROUND_PIN_RE = /^(구약|신약|신구약) (\d+)독$/;
+    const MAX_ROUND = 30;
+    function roundPinName(scope, n) { return n <= 1 ? scope : `${scope} ${n}독`; }
+    function pinRound(pin) { const m = ROUND_PIN_RE.exec(pin); return m ? Number(m[2]) : 1; }
+    function pinScope(pin) { const m = ROUND_PIN_RE.exec(pin); return m ? m[1] : pin; }
+    function pinLabel(pin) { return pinScope(pin) === '신구약' ? pin.replace('신구약', '통독') : pin; }   // 화면에는 '통독 2독'
+    function isPinApplicable(pin, group) { return ROUND_PIN_RE.test(pin) || getApplicablePinCategories(group).includes(pin); }
+
+    // 통독(신구약) 핀은 한 해에 한 번만: 올해 이미 통독 핀을 받았으면 다음 통독 핀은 내년에
+    function isTongdokBlocked(pin, grantedPins, pinDates) {
+      if (pinScope(pin) !== '신구약') return false;
+      const year = String(getSeoulNow().getFullYear());
+      return (grantedPins || []).some(p => pinScope(p) === '신구약' && String((pinDates || {})[p] || '').startsWith(year));
+    }
+
+    // 받을 차례인 핀 (다 읽었고, 이 사람에게 해당하고, 아직 안 받았고, 통독 1년 1회에 걸리지 않음)
+    function pendingPinsFor(stats, group, grantedPins, pinDates) {
+      const g = grantedPins || [];
+      return stats.eligiblePins.filter(p => isPinApplicable(p, group) && !g.includes(p) && !isTongdokBlocked(p, g, pinDates));
+    }
+
     // 사용자가 입력한 값(이름 등)을 innerHTML에 넣을 때는 반드시 이 함수를 거친다.
     // (이름에 <, >, ', " 등이 들어 있어도 화면이 깨지거나 스크립트가 실행되지 않도록)
     function escapeHtml(value) {
@@ -1423,6 +1489,7 @@
     let userReadMap = {};
     let lastSyncedReadMap = {};
     let userGrantedPins = [];
+    let userPinDates = {};   // { 핀: 'YYYY-MM-DD' } 받은 날 (V12.1 이후 지급분만)
     let currentTestament = 'OT';
     let currentCategoryFilter = 'ALL';
     let currentSelectedBook = null;
@@ -1579,7 +1646,7 @@
           .withSuccessHandler(res => {
             setSubmitLoading(false);
             if (res.success) {
-              initUserSession(res.user, res.readChaptersMap, res.grantedPins || []);
+              initUserSession(res.user, res.readChaptersMap, res.grantedPins || [], res.grantedPinDates || {});
               if (res.mustChangePassword) {
                 loginPwForTempChange = pw;
                 setTimeout(() => openMyPwModal(true), 400);
@@ -1621,11 +1688,12 @@
       });
     }
 
-    function initUserSession(user, readChaptersMap, grantedPins) {
+    function initUserSession(user, readChaptersMap, grantedPins, pinDates) {
       currentUser = user;
       userReadMap = readChaptersMap || {};
       lastSyncedReadMap = JSON.parse(JSON.stringify(userReadMap));
       userGrantedPins = grantedPins || [];
+      userPinDates = pinDates || {};
       saveHardFailure = false;
       savePermanentFailure = false;
       saveRetryCount = 0;
@@ -1691,6 +1759,8 @@
         adminSessionToken = null;
         userReadMap = {};
         userGrantedPins = [];
+        userPinDates = {};
+        rangeMode = false; rangeStart = null;
         document.getElementById('userMainSection').style.display = 'none';
         document.getElementById('adminMainSection').style.display = 'none';
         document.getElementById('authSection').style.display = 'block';
@@ -1824,21 +1894,36 @@
         books = books.filter(b => b.category === currentCategoryFilter);
       }
 
+      const R = currentRound(userReadMap);
       books.forEach(b => {
-        let readCount = 0;
+        // level: 이 책 전체를 몇 번 다 읽었는지 / cur: 지금 회독에서 읽은 장 수
+        let level = Infinity, cur = 0;
         for (let ch = 1; ch <= b.chapters; ch++) {
-          if (userReadMap[`${b.name}_${ch}`] !== undefined) readCount++;
+          const c = readCount(userReadMap[`${b.name}_${ch}`]);
+          if (c < level) level = c;
+          if (c >= R) cur++;
         }
-        const isCompleted = (readCount === b.chapters);
+        const sh = CAT_SHADES[b.category];
+        const done = level >= R;                       // 이번 회독에서 이 책을 다 읽음
+        const pastOnly = R >= 2 && !done && cur === 0;  // 통독 후, 지난 회독에서만 읽은 책 → 연하게
 
         const btn = document.createElement('div');
-        btn.className = `book-card-mobile book-card-${b.category} ${isCompleted ? 'completed-book' : ''} ${currentSelectedBook === b.name ? 'active-book' : ''}`;
+        btn.className = `book-card-mobile ${pastOnly ? 'past-round' : ''} ${currentSelectedBook === b.name ? 'active-book' : ''}`;
+        if (done) {
+          const bg = sh[Math.min(level, 3) - 1];
+          btn.style.cssText = `background:${bg};border-color:${bg};color:${level === 1 ? sh[4] : '#fff'};`;
+        } else if (pastOnly) {
+          btn.style.cssText = `background:${sh[0]};border-color:${sh[0]};color:${sh[4]};`;
+        } else {
+          btn.style.cssText = `background:${sh[3]};border-color:${sh[0]};color:${sh[4]};`;
+        }
         btn.onclick = () => focusRecentChapterForScope([b]);
         const pinReceived = isBookLocked(b);
+        const dots = done && level >= 2 ? `<span class="read-dots">${'<i></i>'.repeat(Math.min(level, 3))}</span>` : '';
         btn.innerHTML = `
-          ${pinReceived ? '<span class="book-pin-badge" title="이미 핀을 받은 범위예요">🏅</span>' : ''}
+          ${pinReceived && !dots ? '<span class="book-pin-badge" title="이미 핀을 받은 범위예요">🏅</span>' : ''}${dots}
           <div class="book-card-name">${b.name}</div>
-          <div style="font-size:0.6rem; opacity:0.85;">${readCount}/${b.chapters}</div>
+          <div style="font-size:0.6rem; opacity:0.85;">${done ? '✓' : `${cur}/${b.chapters}`}</div>
         `;
 
         grid.appendChild(btn);
@@ -1878,30 +1963,73 @@
       return false;
     }
 
-    function isBookLocked(book) {
-      if (!book || !userGrantedPins || userGrantedPins.length === 0) return false;
-      if (userGrantedPins.includes(book.category)) return true;
-      if (book.testament === 'OT' && userGrantedPins.includes('구약')) return true;
-      if (book.testament === 'NT' && userGrantedPins.includes('신약')) return true;
-      if (userGrantedPins.includes('신구약')) return true;
-      return false;
+    // 이 책을 덮는 지급된 핀 중 가장 높은 회독 (없으면 0)
+    //   분류 핀·구약·신약·신구약 = 1, '구약 2독' = 2 ...
+    // 핀을 받은 기록은 지울 수 없다: 읽은 횟수를 이 숫자보다 아래로 내릴 수 없음 (다시 읽기 추가는 언제나 가능)
+    function grantedRoundFor(book) {
+      let r = 0;
+      (userGrantedPins || []).forEach(p => {
+        const scope = pinScope(p);
+        const covers = p === book.category || scope === '신구약'
+          || (scope === '구약' && book.testament === 'OT') || (scope === '신약' && book.testament === 'NT');
+        if (covers) r = Math.max(r, pinRound(p));
+      });
+      return r;
     }
+    function isBookLocked(book) { return !!book && grantedRoundFor(book) > 0; }   // 🏅 표시용
+    function canLowerTo(book, newCount) { return newCount >= grantedRoundFor(book); }
+    const PIN_LOCK_MSG = '이미 핀을 받은 기록이라 지울 수 없어요. (선생님이 핀 지급을 취소하면 지울 수 있어요)';
 
-    // 읽은 기록의 값은 항상 "YYYY-MM-DD" 문자열 하나다. (예: {"창세기_1": "2026-11-04"})
+    // ===== 다회독 기록 (V12.1) =====
+    // 한 장의 값: 한 번 읽었으면 "YYYY-MM-DD", 여러 번 읽었으면 ["YYYY-MM-DD", ...] (오래된 순)
+    const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+    function readDates(item) {
+      if (item === undefined || item === null) return [];
+      return (Array.isArray(item) ? item : [item]).filter(d => typeof d === 'string' && YMD_RE.test(d));
+    }
+    function readCount(item) { return readDates(item).length; }
+    function setReadDates(map, key, dates) {
+      const s = dates.slice().sort();
+      if (s.length === 0) delete map[key];
+      else map[key] = s.length === 1 ? s[0] : s;
+    }
+    // 기록 전체의 날짜를 하나씩 (다시 읽은 날도 모두) — 통계용
+    function forEachReadDate(readMap, fn) {
+      Object.values(readMap || {}).forEach(item => readDates(item).forEach(fn));
+    }
+    // 지금 회독 = 모든 장을 최소 몇 번 읽었는지 + 1  (통독 전 1, 통독 후 2 ...)
+    function currentRound(readMap) {
+      let min = Infinity;
+      for (const b of BIBLE_STRUCTURE) {
+        for (let ch = 1; ch <= b.chapters; ch++) {
+          const c = readCount((readMap || {})[`${b.name}_${ch}`]);
+          if (c < min) { min = c; if (min === 0) return 1; }
+        }
+      }
+      return min + 1;
+    }
+    const MAX_READS_PER_CHAPTER = 30;
+
+    // 분류별 색: [1번, 2번, 3번 이상, 아주 연한 바탕, 글씨]  (위 CSS의 --cat-* 값과 같아야 한다)
+    const CAT_SHADES = {"모세오경":["#AEEABD","#6ED889","#3DB85C","#E3F8E8","#1E6730"],"역사서":["#A4D3F4","#5CAFEB","#2589D0","#DFEFFB","#1E4867"],"시가서":["#FBE074","#FAB62E","#F0800F","#FEF7DC","#67481E"],"예언서":["#D5B0E8","#B471D6","#8E41B4","#F0E3F7","#4E1E67"],"복음서":["#FAB59E","#F67A51","#DF4816","#FDE5DD","#67301E"],"사도행전":["#ADEBEB","#6CDADA","#3BBABA","#E2F8F8","#1E6767"],"서신서":["#F4A4C5","#EB5C97","#D0256C","#FBDFEB","#671E3C"],"계시록":["#B6ABED","#7B68DF","#4C35C0","#E5E2F9","#2A1E67"]};
+
+    // 한 장의 마지막으로 읽은 날 ("YYYY-MM-DD") — 날짜 하나든 여러 개든
     function getFullDateStr(item) {
-      return (typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)) ? item : null;
+      const d = readDates(item);
+      return d.length ? d[d.length - 1] : null;
     }
 
     // 관리자가 '지난 기록'으로 입력한 장의 날짜 값. 화면에는 '이전'으로 보이고,
     // 아주 옛날 날짜라 올해/이번 달/이번 주 통계와 주간 현황에는 잡히지 않는다. (Code.gs의 PAST_READ_DATE_와 같아야 함)
     const PAST_READ_DATE = '2000-01-01';
 
-    // "2026-11-04" → "11/4",  지난 기록 → "이전"
+    // 올해 "11/4", 지난해 이전 "25.11"(연.월, 칸이 좁아 일은 뺀다), 지난 기록 "이전"
     function getShortDateStr(item) {
       const full = getFullDateStr(item);
       if (!full) return '';
       if (full === PAST_READ_DATE) return '이전';
       const parts = full.split('-');
+      if (parts[0] !== getTodayDateParts().full.slice(0, 4)) return `${parts[0].slice(2)}.${parts[1]}`;
       return `${parseInt(parts[1], 10)}/${parseInt(parts[2], 10)}`;
     }
 
@@ -1928,49 +2056,97 @@
       const grid = document.getElementById('chapterGrid');
       grid.innerHTML = '';
 
-      const locked = isBookLocked(book);
-      let readCount = 0;
+      const R = currentRound(userReadMap);
+      const sh = CAT_SHADES[book.category];
+      let cur = 0;
 
       for (let ch = 1; ch <= book.chapters; ch++) {
         const key = `${book.name}_${ch}`;
         const item = userReadMap[key];
-        const isRead = (item !== undefined);
-        if (isRead) readCount++;
-
-        const dateStr = getShortDateStr(item);
+        const c = readCount(item);
+        if (c >= R) cur++;
+        const past = c > 0 && c < R;          // 통독 후: 지난 회독에서만 읽은 장 → 연하게, 날짜 없이
+        const level = Math.min(c, 3);
 
         const box = document.createElement('div');
-        box.className = `chapter-btn-box chapter-theme-${book.category} ${isRead ? 'read' : ''} ${locked ? 'chapter-locked' : ''}`;
-        if (locked) {
-          box.onclick = () => toast('이미 핀을 받은 항목이에요! 수정하려면 선생님(관리자)이 먼저 핀 지급을 취소해야 해요.', 'info');
-        } else {
-          box.onclick = () => toggleChapter(key, book);
+        box.className = `chapter-btn-box ${past ? 'past-round' : ''} ${rangeMode && rangeStart === ch ? 'range-start' : ''}`;
+        if (c > 0) {
+          const bg = past ? sh[0] : sh[level - 1];
+          box.style.cssText = `background:${bg};border-color:${bg};color:${past || level === 1 ? sh[4] : '#fff'};`;
         }
+        box.onclick = () => (rangeMode ? pickRangeChapter(ch, book) : toggleChapter(key, book));
+
+        let mark = '';
+        if (!past && c >= 4) mark = `<span class="read-star">★${c}</span>`;
+        else if (!past && c >= 2) mark = `<span class="read-dots">${'<i></i>'.repeat(c)}</span>`;
         box.innerHTML = `
           <div class="chapter-num">${ch}</div>
-          <div class="chapter-date">${isRead ? dateStr : ''}</div>
-          ${locked ? '<i class="fa-solid fa-lock chapter-lock-icon"></i>' : ''}
+          <div class="chapter-date">${c > 0 && !past ? getShortDateStr(item) : ''}</div>
+          ${mark}
         `;
         grid.appendChild(box);
       }
+      grid.classList.toggle('picking', rangeMode);
 
-      document.getElementById('bookProgressText').innerText = `${readCount} / ${book.chapters}장`;
-      
+      document.getElementById('bookProgressText').innerText = `${R > 1 ? R + '독 ' : ''}${cur} / ${book.chapters}장`;
+
+      const rangeBtn = document.getElementById('rangeBtn');
+      rangeBtn.classList.toggle('on', rangeMode);
+      rangeBtn.textContent = rangeMode ? '✕ 그만' : '📚 여러 장';
+      const rangeMsg = document.getElementById('rangeMsg');
+      rangeMsg.style.display = rangeMode ? 'block' : 'none';
+      rangeMsg.textContent = rangeStart === null ? '처음 읽은 장을 누르세요' : `${rangeStart}장부터 · 마지막으로 읽은 장을 누르세요`;
+
+      // 전체 선택: 지금 회독에서 안 읽은 장을 모두 기록 / 전체 해제: 통독 전, 다 읽은 책만
       const selectAllBtn = document.getElementById('selectAllBtn');
-      if (locked) {
-        selectAllBtn.disabled = true;
-        selectAllBtn.innerText = '핀 지급됨 (수정불가)';
-        selectAllBtn.className = 'btn btn-xs btn-secondary me-1 py-1 px-2';
+      selectAllBtn.style.display = '';
+      selectAllBtn.disabled = false;
+      if (cur < book.chapters) {
+        selectAllBtn.innerText = '전체 선택';
+        selectAllBtn.className = 'btn btn-xs btn-outline-primary me-1 py-1 px-2';
+      } else if (R === 1 && canLowerTo(book, 0)) {
+        selectAllBtn.innerText = '전체 해제';
+        selectAllBtn.className = 'btn btn-xs btn-outline-danger me-1 py-1 px-2';
       } else {
-        selectAllBtn.disabled = false;
-        if (readCount === book.chapters) {
-          selectAllBtn.innerText = '전체 해제';
-          selectAllBtn.className = 'btn btn-xs btn-outline-danger me-1 py-1 px-2';
-        } else {
-          selectAllBtn.innerText = '전체 선택';
-          selectAllBtn.className = 'btn btn-xs btn-outline-primary me-1 py-1 px-2';
-        }
+        selectAllBtn.style.display = 'none';
       }
+    }
+
+    // ===== 여러 장 한번에: 시작 장 → 끝 장을 누르면 사이의 장을 한꺼번에 기록 =====
+    let rangeMode = false, rangeStart = null;
+    function toggleRangeMode() {
+      rangeMode = !rangeMode;
+      rangeStart = null;
+      renderChapters();
+    }
+
+    async function pickRangeChapter(ch, book) {
+      if (rangeStart === null) { rangeStart = ch; renderChapters(); return; }
+      const a = Math.min(rangeStart, ch), b = Math.max(rangeStart, ch);
+      const R = currentRound(userReadMap);
+      const todo = [];
+      for (let i = a; i <= b; i++) if (readCount(userReadMap[`${book.name}_${i}`]) < R) todo.push(i);
+      const skip = (b - a + 1) - todo.length;
+      if (todo.length === 0) {
+        toast(`${a}~${b}장은 이미 다 읽었어요!`, 'info');
+        rangeStart = null; renderChapters();
+        return;
+      }
+      const msg = `${book.name} ${a}~${b}장\n${todo.length}장을 ${R === 1 ? '읽음으로' : `${R}독으로`} 기록할게요.` + (skip ? `\n(이미 읽은 ${skip}장은 그대로 둬요)` : '');
+      if (!(await appConfirm(msg, { okText: `📚 ${todo.length}장 기록` }))) { rangeStart = null; renderChapters(); return; }
+
+      sfxReady();
+      const prevStats = calculateStats(userReadMap);
+      const wasBookDone = isBookDoneInRound(book, userReadMap, R);
+      const today = getTodayDateParts().full;
+      todo.forEach(i => {
+        const key = `${book.name}_${i}`;
+        const d = readDates(userReadMap[key]); d.push(today);
+        setReadDates(userReadMap, key, d);
+      });
+      rangeMode = false; rangeStart = null;
+      afterReadChange(book, R, wasBookDone, prevStats, true);
+      toast(`띠링! ${todo.length}장을 기록했어요`, 'success', 2000);
     }
 
     // 성경 읽기 상태 저장: 빠르게 여러 장을 연속으로 누를 때 요청이 뒤섞이거나
@@ -2228,51 +2404,17 @@
       toast(soundOn ? '효과음을 켰어요 🔊' : '효과음을 껐어요 🔇', 'info', 1500);
     }
 
-    function isBookAllRead(book, readMap) {
+    // 이 책의 모든 장을 R번 이상 읽었나 (= 이번 회독에서 이 책을 다 읽음)
+    function isBookDoneInRound(book, readMap, R) {
       for (let ch = 1; ch <= book.chapters; ch++) {
-        if (readMap[`${book.name}_${ch}`] === undefined) return false;
+        if (readCount(readMap[`${book.name}_${ch}`]) < R) return false;
       }
       return true;
     }
 
-    // 읽음 변화에 맞는 효과음: 핀 획득 > 한 권 완독 > 한 장 체크 > 해제
-    function playReadSound(book, wasBookDone, prevStats, nextStats, checked) {
-      const applicablePins = getApplicablePinCategories(currentUser ? currentUser.group : null);
-      const newPin = nextStats.eligiblePins.some(p => applicablePins.includes(p) && !prevStats.eligiblePins.includes(p));
-      if (newPin) playSound('pin');
-      else if (!wasBookDone && isBookAllRead(book, userReadMap)) playSound('book');
-      else playSound(checked ? 'check' : 'uncheck');
-    }
-
-    async function toggleChapter(key, book) {
-      if (isBookLocked(book)) {
-        toast('이미 핀을 받은 항목이에요! 수정하려면 선생님(관리자)이 먼저 핀 지급을 취소해야 해요.', 'info');
-        return;
-      }
-      sfxReady(); // 아이폰은 누르는 순간에 소리를 깨워 둬야 한다
-
-      const prevStats = calculateStats(userReadMap);
-      const wasBookDone = isBookAllRead(book, userReadMap);
-      const existing = userReadMap[key];
-      const { full: todayFull } = getTodayDateParts();
-
-      if (existing !== undefined) {
-        const existingFullDate = getFullDateStr(existing);
-
-        if (existingFullDate && existingFullDate !== todayFull) {
-          // 오늘이 아닌 다른 날짜에 읽은 기록을 다시 클릭한 경우: 날짜를 오늘로 바꿀지 확인
-          if (!(await appConfirm(`이미 ${getShortDateStr(existingFullDate)}에 읽은 장이에요.\n읽은 날짜를 오늘로 변경할까요?`, { okText: '오늘로 변경' }))) {
-            return; // 취소 시 아무 것도 변경하지 않음
-          }
-          userReadMap[key] = todayFull;
-        } else {
-          // 오늘 체크한 장을 다시 누르면 해제
-          delete userReadMap[key];
-        }
-      } else {
-        userReadMap[key] = todayFull;
-      }
-
+    // 읽음 변화 뒤 공통 처리: 저장 → 소리 → 축하 → 화면 갱신
+    //   prevRound: 바꾸기 전 회독, wasBookDone: 바꾸기 전 이 책이 이번 회독에서 다 읽혔었나
+    function afterReadChange(book, prevRound, wasBookDone, prevStats, added) {
       const nextStats = calculateStats(userReadMap);
 
       // 데이터 저장을 최우선으로 실행한다. 아래 화면 갱신(모달, 렌더링) 단계에서
@@ -2280,126 +2422,170 @@
       scheduleSave();
 
       try {
-        playReadSound(book, wasBookDone, prevStats, nextStats, userReadMap[key] !== undefined);
-        checkNewlyEarnedPin(prevStats.eligiblePins, nextStats.eligiblePins);
+        const group = currentUser ? currentUser.group : null;
+        const newPins = nextStats.eligiblePins.filter(p => isPinApplicable(p, group) && !prevStats.eligiblePins.includes(p) && !userGrantedPins.includes(p));
+        // 효과음: 핀 획득 > 한 권 완독 > 한 장 체크 > 해제
+        if (added && newPins.length) playSound('pin');
+        else if (added && !wasBookDone && isBookDoneInRound(book, userReadMap, prevRound)) playSound('book');
+        else playSound(added ? 'check' : 'uncheck');
+
+        if (added) checkNewlyEarnedPin(prevStats.eligiblePins, nextStats.eligiblePins);
+        if (added && nextStats.round > prevRound) {
+          // 성경 전체를 다 읽음 → 다음 회독 시작
+          setTimeout(() => toast(`🎉 ${prevRound}독 완주! 이제 ${nextStats.round}독 차례예요.\n연하게 바뀐 장을 누르면 바로 ${nextStats.round}독으로 기록돼요.`, 'success', 9000), 600);
+        }
         renderChapters();
         renderBooksGrid();
         updateProgressAndPins();
       } catch (err) {
         console.error('화면 갱신 중 오류가 발생했습니다 (저장에는 영향 없음):', err);
       }
+    }
+
+    // 장 누르기 (V12.1 다회독)
+    //   - 이번 회독에서 아직 안 읽은 장: 바로 기록 (통독 후에는 연한 장 = 바로 2독)
+    //   - 오늘 기록한 장을 다시 누름: 방금 기록 취소
+    //   - 다른 날 읽은 장을 다시 누름: "또 읽었어요?" 묻고 한 번 더 기록
+    async function toggleChapter(key, book) {
+      sfxReady(); // 아이폰은 누르는 순간에 소리를 깨워 둬야 한다
+
+      const R = currentRound(userReadMap);
+      const prevStats = calculateStats(userReadMap);
+      const wasBookDone = isBookDoneInRound(book, userReadMap, R);
+      const dates = readDates(userReadMap[key]);
+      const c = dates.length;
+      const today = getTodayDateParts().full;
+      let added;
+
+      if (c < R) {
+        dates.push(today);
+        added = true;
+      } else if (dates[c - 1] === today) {
+        if (!canLowerTo(book, c - 1)) { toast(PIN_LOCK_MSG, 'info'); return; }
+        dates.pop();
+        added = false;
+      } else {
+        if (c >= MAX_READS_PER_CHAPTER) { toast('한 장에 기록할 수 있는 횟수를 다 채웠어요!', 'info'); return; }
+        const ok = await appConfirm(
+          `${key.replace('_', ' ')}장은 이미 읽었어요 📖 (마지막 ${getShortDateStr(dates[c - 1])})\n한 번 더 읽었다면 ${c + 1}번째로 기록할게요.`,
+          { okText: `${c + 1}번째로 기록 ✨`, cancelText: '닫기' });
+        if (!ok) return;
+        dates.push(today);
+        added = true;
+      }
+
+      setReadDates(userReadMap, key, dates);
+      afterReadChange(book, R, wasBookDone, prevStats, added);
     }
 
     async function toggleSelectAllCurrentBook() {
       if (!currentSelectedBook) return;
-
       const book = BIBLE_STRUCTURE.find(b => b.name === currentSelectedBook);
 
-      if (isBookLocked(book)) {
-        toast('이미 핀을 받은 항목이에요! 수정하려면 선생님(관리자)이 먼저 핀 지급을 취소해야 해요.', 'info');
+      sfxReady();
+      const R = currentRound(userReadMap);
+      const prevStats = calculateStats(userReadMap);
+      const wasBookDone = isBookDoneInRound(book, userReadMap, R);
+      const today = getTodayDateParts().full;
+
+      if (!wasBookDone) {
+        // 이번 회독에서 아직 안 읽은 장을 모두 기록
+        for (let ch = 1; ch <= book.chapters; ch++) {
+          const key = `${book.name}_${ch}`;
+          const d = readDates(userReadMap[key]);
+          if (d.length < R) { d.push(today); setReadDates(userReadMap, key, d); }
+        }
+        afterReadChange(book, R, wasBookDone, prevStats, true);
         return;
       }
 
-      sfxReady();
-      const prevStats = calculateStats(userReadMap);
-      const wasBookDone = isBookAllRead(book, userReadMap);
-      let readCount = 0;
-      for (let ch = 1; ch <= book.chapters; ch++) {
-        if (userReadMap[`${book.name}_${ch}`] !== undefined) readCount++;
-      }
-
-      const shouldSelectAll = (readCount < book.chapters);
-
+      // 전체 해제는 통독 전(1독)에만, 핀 받은 범위가 아닐 때만
+      if (R !== 1) return;
+      if (!canLowerTo(book, 0)) { toast(PIN_LOCK_MSG, 'info'); return; }
       // 이미 다 읽은 성경을 실수로 통째로 해제해버리는 사고를 방지하기 위한 확인창
-      if (!shouldSelectAll) {
-        if (!(await appConfirm(`'${book.name}' 전체 ${book.chapters}장을 읽지 않은 상태로 되돌릴까요?`, { okText: '전체 해제', danger: true }))) {
-          return;
-        }
-      }
-
-      const { full: todayFull } = getTodayDateParts();
-
-      for (let ch = 1; ch <= book.chapters; ch++) {
-        const key = `${book.name}_${ch}`;
-        if (shouldSelectAll) {
-          if (userReadMap[key] === undefined) {
-            userReadMap[key] = todayFull;
-          }
-        } else {
-          delete userReadMap[key];
-        }
-      }
-
-      const nextStats = calculateStats(userReadMap);
-
-      // 데이터 저장을 최우선으로 실행 (화면 갱신 오류가 저장을 막지 않도록)
-      scheduleSave();
-
-      try {
-        playReadSound(book, wasBookDone, prevStats, nextStats, shouldSelectAll);
-        checkNewlyEarnedPin(prevStats.eligiblePins, nextStats.eligiblePins);
-        renderChapters();
-        renderBooksGrid();
-        updateProgressAndPins();
-      } catch (err) {
-        console.error('화면 갱신 중 오류가 발생했습니다 (저장에는 영향 없음):', err);
-      }
+      if (!(await appConfirm(`'${book.name}' 전체 ${book.chapters}장을 읽지 않은 상태로 되돌릴까요?`, { okText: '전체 해제', danger: true }))) return;
+      for (let ch = 1; ch <= book.chapters; ch++) delete userReadMap[`${book.name}_${ch}`];
+      afterReadChange(book, R, wasBookDone, prevStats, false);
     }
 
     function checkNewlyEarnedPin(prevEligible, nextEligible) {
-      const applicablePins = getApplicablePinCategories(currentUser ? currentUser.group : null);
-      const newlyEarned = nextEligible.filter(pin => applicablePins.includes(pin) && !prevEligible.includes(pin));
-      if (newlyEarned.length > 0) {
-        const pinName = newlyEarned[0];
-        const nameEl = document.getElementById('congratsCategoryName');
-        if (nameEl) nameEl.innerText = pinName;
-        if (congratsModalObj) congratsModalObj.show();
+      const group = currentUser ? currentUser.group : null;
+      const newlyEarned = nextEligible.filter(pin => isPinApplicable(pin, group) && !prevEligible.includes(pin) && !userGrantedPins.includes(pin));
+      if (newlyEarned.length === 0) return;
+      const pinName = newlyEarned[newlyEarned.length - 1];   // 여러 개면 가장 큰 것 (예: 구약 → 신구약)
+      if (isTongdokBlocked(pinName, userGrantedPins, userPinDates)) {
+        toast(`🎉 ${pinLabel(pinName)} 완주!\n통독 핀은 한 해에 한 번이라, 내년에 선생님께 받을 수 있어요.`, 'success', 9000);
+        return;
       }
+      const nameEl = document.getElementById('congratsCategoryName');
+      if (nameEl) nameEl.innerText = pinLabel(pinName);
+      if (congratsModalObj) congratsModalObj.show();
     }
 
+    // 진도와 받을 수 있는 핀 계산
+    //   round: 지금 회독 (통독 전 1, 통독 후 2 ...). 진도(otRead 등)는 지금 회독 기준으로 센다.
+    //   eligiblePins: 1독 핀(분류·구약·신약·신구약) + 다 읽은 회독의 '구약 n독'·'신약 n독'·'신구약 n독'
     function calculateStats(readMap) {
-      let otTotal = 0, otRead = 0;
-      let ntTotal = 0, ntRead = 0;
-
+      const map = readMap || {};
+      let otTotal = 0, ntTotal = 0, otMin = Infinity, ntMin = Infinity;
       const categoryMap = {};
+      const counts = [];   // [testament, count]
 
       BIBLE_STRUCTURE.forEach(b => {
         if (!categoryMap[b.category]) categoryMap[b.category] = { total: 0, read: 0 };
         categoryMap[b.category].total += b.chapters;
-
-        if (b.testament === 'OT') otTotal += b.chapters;
-        else ntTotal += b.chapters;
+        if (b.testament === 'OT') otTotal += b.chapters; else ntTotal += b.chapters;
 
         for (let ch = 1; ch <= b.chapters; ch++) {
-          const key = `${b.name}_${ch}`;
-          if (readMap[key] !== undefined) {
-            categoryMap[b.category].read++;
-            if (b.testament === 'OT') otRead++;
-            else ntRead++;
-          }
+          const c = readCount(map[`${b.name}_${ch}`]);
+          if (c >= 1) categoryMap[b.category].read++;
+          if (b.testament === 'OT') otMin = Math.min(otMin, c); else ntMin = Math.min(ntMin, c);
+          counts.push([b.testament, c]);
         }
       });
 
-      const totalChapters = otTotal + ntTotal; 
+      const round = Math.min(otMin, ntMin) + 1;
+      let otRead = 0, ntRead = 0;
+      counts.forEach(([t, c]) => { if (c >= round) { if (t === 'OT') otRead++; else ntRead++; } });
+      const totalChapters = otTotal + ntTotal;
       const totalRead = otRead + ntRead;
 
       const eligiblePins = [];
       Object.keys(categoryMap).forEach(cat => {
-        if (categoryMap[cat].read === categoryMap[cat].total) {
-          eligiblePins.push(cat);
-        }
+        if (categoryMap[cat].read === categoryMap[cat].total) eligiblePins.push(cat);
       });
-
-      if (otRead === otTotal) eligiblePins.push('구약');
-      if (ntRead === ntTotal) eligiblePins.push('신약');
-      if (totalRead === totalChapters) eligiblePins.push('신구약');
+      if (otMin >= 1) eligiblePins.push('구약');
+      if (ntMin >= 1) eligiblePins.push('신약');
+      if (otMin >= 1 && ntMin >= 1) eligiblePins.push('신구약');
+      for (let n = 2; n <= Math.min(otMin, MAX_ROUND); n++) eligiblePins.push(roundPinName('구약', n));
+      for (let n = 2; n <= Math.min(ntMin, MAX_ROUND); n++) eligiblePins.push(roundPinName('신약', n));
+      for (let n = 2; n <= Math.min(otMin, ntMin, MAX_ROUND); n++) eligiblePins.push(roundPinName('신구약', n));
 
       return {
+        round, otMin, ntMin,
         otRead, otTotal, otPercent: Math.round((otRead / otTotal) * 100),
         ntRead, ntTotal, ntPercent: Math.round((ntRead / ntTotal) * 100),
         totalRead, totalChapters, totalPercent: Math.round((totalRead / totalChapters) * 100),
         eligiblePins
       };
+    }
+
+    // n독 완주 기록: 모든 장의 n번째 날짜 중 가장 늦은 날이 완주일, 가장 이른 날이 시작일
+    //   ('지난 기록'으로 넣은 날짜는 시작일 계산에서 뺀다)
+    function roundFinishInfo(readMap, n) {
+      let finish = '', start = '';
+      for (const b of BIBLE_STRUCTURE) {
+        for (let ch = 1; ch <= b.chapters; ch++) {
+          const d = readDates(readMap[`${b.name}_${ch}`]);
+          if (d.length < n) return null;
+          const day = d[n - 1];
+          if (day > finish) finish = day;
+          if (day !== PAST_READ_DATE && (!start || day < start)) start = day;
+        }
+      }
+      if (finish === PAST_READ_DATE) return { finish: '', start: '', days: 0 };
+      const days = start ? Math.round((new Date(finish + 'T12:00:00') - new Date(start + 'T12:00:00')) / 86400000) + 1 : 0;
+      return { finish, start, days };
     }
 
     function toggleReadingStats() {
@@ -2420,8 +2606,21 @@
       chevron.classList.toggle('fa-chevron-up', !isOpen);
     }
 
+    const PIN_SCOPE_COLOR = { '구약': '#00A896', '신약': '#E66767', '신구약': '#1D3557' };
+    const PIN_SCOPE_ICON = { '구약': '📜', '신약': '✝️', '신구약': '📖' };
+    function pinColor(pin) { const s = pinScope(pin); return PIN_SCOPE_COLOR[s] || (CAT_SHADES[s] ? CAT_SHADES[s][1] : '#ADB5BD'); }
+    function pinIcon(pin) { return PIN_SCOPE_ICON[pinScope(pin)] || '🏅'; }
+    function fmtYmdDots(ymd) { if (!ymd || ymd === PAST_READ_DATE) return ''; const p = ymd.split('-'); return `${p[0].slice(2)}.${Number(p[1])}.${Number(p[2])}`; }
+
     function updateProgressAndPins() {
       const stats = calculateStats(userReadMap);
+      const R = stats.round;
+      const pre = R > 1 ? `${R}독 · ` : '';
+
+      document.getElementById('readingStatsLabel').innerText = R > 1 ? `${R}독 진도 (구약 / 신약 / 신구약)` : '구약 / 신약 / 신구약 통독 비율';
+      document.getElementById('otTitle').innerText = `${pre}구약`;
+      document.getElementById('ntTitle').innerText = `${pre}신약`;
+      document.getElementById('totalTitle').innerText = `${pre}신구약`;
 
       document.getElementById('otPercent').innerText = `${stats.otPercent}%`;
       document.getElementById('otRatio').innerText = `${stats.otRead} / ${stats.otTotal}장`;
@@ -2434,51 +2633,75 @@
 
       document.getElementById('totalProgressBar').style.width = `${stats.totalPercent}%`;
 
-      const dashboard = document.getElementById('pinDashboard');
-      dashboard.innerHTML = '';
+      const group = currentUser ? currentUser.group : null;
+      const granted = userGrantedPins || [];
+      const pending = pendingPinsFor(stats, group, granted, userPinDates);
 
-      const applicablePins = getApplicablePinCategories(currentUser ? currentUser.group : null);
-      const rowsData = chunkArray(applicablePins, 4);
-
-      rowsData.forEach(rowPins => {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'row g-1';
-
-        rowPins.forEach(pin => {
-          const isEligible = stats.eligiblePins.includes(pin);
-          const isGranted = userGrantedPins.includes(pin);
-
-          let bgClass = 'pin-bg-unearned'; 
-          if (isGranted) {
-            bgClass = 'pin-bg-granted';  
-          } else if (isEligible) {
-            bgClass = 'pin-bg-eligible'; 
-          }
-
-          const col = document.createElement('div');
-          col.className = 'col-3';
-          col.innerHTML = `
-            <div class="pin-compact-card ${bgClass}">
-              ${pin}
-            </div>
-          `;
-          rowDiv.appendChild(col);
+      // ---------- 🎯 도전 중인 핀 ----------
+      // 범위별로 n번 이상 읽은 장 수 (다음 회독 진행률 표시용)
+      const countAtLeast = (scope, n) => {
+        let k = 0;
+        BIBLE_STRUCTURE.forEach(b => {
+          if (scope === '구약' && b.testament !== 'OT') return;
+          if (scope === '신약' && b.testament !== 'NT') return;
+          for (let ch = 1; ch <= b.chapters; ch++) if (readCount(userReadMap[`${b.name}_${ch}`]) >= n) k++;
         });
+        return k;
+      };
+      const scopeTotal = { '구약': stats.otTotal, '신약': stats.ntTotal, '신구약': stats.totalChapters };
+      const scopeMin = { '구약': stats.otMin, '신약': stats.ntMin, '신구약': Math.min(stats.otMin, stats.ntMin) };
 
-        dashboard.appendChild(rowDiv);
+      const goals = [];
+      getApplicablePinCategories(group).forEach(p => { if (!granted.includes(p)) goals.push({ pin: p }); });
+      ['구약', '신약', '신구약'].forEach(scope => {
+        const m = scopeMin[scope];
+        if (m < 1) return;                                   // 1독도 아직이면 2독 핀은 아직 안 보여 준다
+        for (let n = 2; n <= Math.min(m + 1, MAX_ROUND); n++) {
+          const p = roundPinName(scope, n);
+          if (granted.includes(p)) continue;
+          goals.push(n <= m ? { pin: p } : { pin: p, progress: `${countAtLeast(scope, n)}/${scopeTotal[scope]}` });
+        }
       });
 
-      // 구약/신약/신구약을 완독했지만 아직 핀을 받지 못한 경우 선생님께 요청하라는 안내 배너 표시
+      const goalHtml = goals.map(g => {
+        const ready = pending.includes(g.pin);
+        const blocked = !ready && stats.eligiblePins.includes(g.pin) && isTongdokBlocked(g.pin, granted, userPinDates);
+        const sub = ready ? '받을 차례! 🎉' : blocked ? '내년에 받아요' : (g.progress ? g.progress : '');
+        return `<div class="pin-goal ${ready ? 'ready' : ''} ${blocked ? 'wait' : ''}">${escapeHtml(pinLabel(g.pin))}${sub ? `<small>${sub}</small>` : ''}</div>`;
+      }).join('');
+
+      // ---------- 🏆 핀 보관함 ----------
+      const rounds = {};
+      granted.forEach(p => { const n = pinRound(p); (rounds[n] = rounds[n] || []).push(p); });
+      for (let n = 1; n < R; n++) rounds[n] = rounds[n] || [];   // 완주한 회독은 핀이 없어도 칸을 만든다
+      const order = p => { const i = ALL_PIN_CATEGORIES.indexOf(pinScope(p)); return i < 0 ? 99 : i; };
+      const shelfHtml = Object.keys(rounds).map(Number).sort((a, b) => a - b).map(n => {
+        const fin = n < R ? roundFinishInfo(userReadMap, n) : null;
+        const finHtml = fin && fin.finish
+          ? `<div class="finish-card">🎉 <strong>${n}독 완주</strong> · ${fmtYmdDots(fin.finish)}<span>${fin.start ? `${fmtYmdDots(fin.start)} 시작 · ${fin.days}일 걸렸어요 · ` : ''}1,189장</span></div>`
+          : '';
+        const medals = rounds[n].slice().sort((a, b) => order(a) - order(b)).map(p => `
+          <div class="pin-medal"><div class="m" style="background:${pinColor(p)}">${pinIcon(p)}${n >= 2 ? `<b>${n}</b>` : ''}</div>${escapeHtml(pinScope(p) === '신구약' ? '통독' : pinScope(p))}<span class="dt">${fmtYmdDots(userPinDates[p])}</span></div>`).join('');
+        return `<div class="pin-shelf-title">${n}독</div>${finHtml}${medals ? `<div class="pin-shelf-row">${medals}</div>` : ''}`;
+      }).join('');
+
+      document.getElementById('pinDashboard').innerHTML = `
+        <div class="pin-section-title">🎯 도전 중인 핀</div>
+        ${goalHtml ? `<div class="pin-goal-grid">${goalHtml}</div>` : '<div class="small text-muted">받을 수 있는 핀을 모두 받았어요! 👏</div>'}
+        <div class="pin-section-title mt-3">🏆 핀 보관함 <span class="text-muted fw-normal" style="font-size:.68rem;">${granted.length}개</span></div>
+        ${shelfHtml ? `<div class="pin-shelf">${shelfHtml}</div>` : '<div class="small text-muted">아직 받은 핀이 없어요. 다 읽으면 선생님께 받을 수 있어요!</div>'}
+      `;
+
+      // 구약/신약/신구약(과 n독)을 다 읽었지만 아직 핀을 받지 못한 경우 선생님께 요청하라는 안내 배너 표시
       const bannerContainer = document.getElementById('pinRequestBanner');
       if (bannerContainer) {
         bannerContainer.innerHTML = '';
-        ['구약', '신약', '신구약'].forEach(pin => {
-          if (stats.eligiblePins.includes(pin) && !userGrantedPins.includes(pin)) {
-            const alertDiv = document.createElement('div');
-            alertDiv.className = 'pin-request-alert';
-            alertDiv.innerHTML = `<i class="fa-solid fa-gift"></i><span>${pin}을(를) 다 읽었어요! 선생님께 <strong>${pin}핀</strong>을 요청해보세요 🎉</span>`;
-            bannerContainer.appendChild(alertDiv);
-          }
+        pending.filter(p => ['구약', '신약', '신구약'].includes(pinScope(p))).forEach(pin => {
+          const label = pinLabel(pin);
+          const alertDiv = document.createElement('div');
+          alertDiv.className = 'pin-request-alert';
+          alertDiv.innerHTML = `<i class="fa-solid fa-gift"></i><span>${escapeHtml(label)}을(를) 다 읽었어요! 선생님께 <strong>${escapeHtml(label)} 핀</strong>을 요청해보세요 🎉</span>`;
+          bannerContainer.appendChild(alertDiv);
         });
       }
     }
@@ -2509,9 +2732,8 @@
 
       const dailyMap = {};
 
-      Object.values(readMap).forEach(item => {
-        const fullDate = getFullDateStr(item);
-
+      // 다시 읽은 날도 모두 센다 (한 장을 두 번 읽으면 2장)
+      forEachReadDate(readMap, fullDate => {
         if (fullDate) {
           dailyMap[fullDate] = (dailyMap[fullDate] || 0) + 1;
 
@@ -2762,9 +2984,7 @@
       let pendingTotal = 0;
       adminUsersData.forEach(user => {
         const stats = calculateStats(user.readChaptersMap || {});
-        const applicablePins = getApplicablePinCategories(user.group);
-        const pendingPins = stats.eligiblePins.filter(pin => applicablePins.includes(pin) && !user.grantedPins.includes(pin));
-        pendingTotal += pendingPins.length;
+        pendingTotal += pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates).length;
       });
 
       const badge = document.getElementById('pendingPinBadgeCount');
@@ -2846,7 +3066,10 @@
         const card = document.createElement('div');
         card.className = 'admin-user-card';
 
-        const applicablePins = getApplicablePinCategories(user.group);
+        // 1독 핀 + (다 읽었거나 이미 받은) n독 핀
+        const roundPins = Array.from(new Set(stats.eligiblePins.concat(user.grantedPins || []).filter(p => ROUND_PIN_RE.test(p))))
+          .sort((a, b) => pinRound(a) - pinRound(b) || ['구약', '신약', '신구약'].indexOf(pinScope(a)) - ['구약', '신약', '신구약'].indexOf(pinScope(b)));
+        const applicablePins = getApplicablePinCategories(user.group).concat(roundPins);
         const rowsPins = chunkArray(applicablePins, 4);
 
         let pinsGridHtml = '';
@@ -2893,7 +3116,7 @@
 
             <div class="admin-user-stat-row">
               <div class="text-primary" style="font-size:0.78rem; font-weight:bold;">
-                ${stats.totalRead}/${stats.totalChapters}장
+                ${stats.round > 1 ? `${stats.round}독 ` : ''}${stats.totalRead}/${stats.totalChapters}장
                 <span class="text-muted" style="font-size:0.7rem;">(${stats.totalPercent}%)</span>
               </div>
               <div class="d-flex align-items-center gap-2">
@@ -2934,8 +3157,7 @@
 
       sortedUsers.forEach(user => {
         const stats = calculateStats(user.readChaptersMap || {});
-        const applicablePins = getApplicablePinCategories(user.group);
-        const pendingPins = stats.eligiblePins.filter(pin => applicablePins.includes(pin) && !user.grantedPins.includes(pin));
+        const pendingPins = pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates);
 
         if (pendingPins.length > 0) {
           hasPending = true;
@@ -3078,8 +3300,7 @@
         let latestFullDate = '';   // 가장 최근에 읽은 날짜 ("YYYY-MM-DD"는 문자열 비교로 최신을 찾을 수 있다)
 
         const readMap = user.readChaptersMap || {};
-        Object.values(readMap).forEach(item => {
-          const fullDateStr = getFullDateStr(item);
+        forEachReadDate(readMap, fullDateStr => {
           if (!fullDateStr) return;
 
           const itemDate = new Date(fullDateStr + 'T00:00:00');
