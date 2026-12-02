@@ -43,7 +43,7 @@
   .ch .d { font-size:.56rem; margin-top:2px; opacity:.9; }
   .ch .b { position:absolute; top:-5px; right:-4px; min-width:16px; height:16px; padding:0 3px; border-radius:99px; font-size:.6rem; font-weight:900;
            display:flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 1px 2px rgba(0,0,0,.25); }
-  .ch.c1 { background:var(--cat); border-color:var(--cat); color:#fff; }
+  .ch.c1 { background:var(--cat); border-color:var(--cat); color:var(--t1); }
   /* 통독 후: 지난 회독에서만 읽은 장은 연하게 (이번 회독에서 아직 안 읽은 장) */
   .ch.past { opacity:.35; }
   .ch.past .b { display:none; }
@@ -72,6 +72,19 @@
   .shade-table tr:first-child th { text-align:center; }
   .shade-table th:first-child { width:64px; text-align:left; }
   .shade-table td.sw { height:22px; border-radius:6px; color:#fff; text-align:center; font-weight:800; }
+
+  .sum3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .sum3 div { background:#F8F9FA; border-radius:12px; padding:8px 4px; text-align:center; }
+  .sum3 b { display:block; font-size:1.05rem; color:var(--blue); }
+  .sum3 span { font-size:.66rem; color:var(--muted); }
+  .books { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+  .bk { position:relative; border-radius:8px; padding:7px 1px 6px; text-align:center; font-weight:700; font-size:.68rem; border:1px solid transparent; }
+  .bk .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.5px; }
+  .bk .ct { font-size:.6rem; opacity:.85; margin-top:1px; }
+  .bk.done { color:#fff; }
+  .bk.past { opacity:.4; }
+  .bk .mk { position:absolute; top:3px; right:4px; display:flex; gap:2px; }
+  .bk .mk i { width:4px; height:4px; border-radius:50%; background:#fff; display:block; }
 
   .range-bar { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
   .range-btn { border:1.5px solid #DEE2E6; background:#fff; border-radius:999px; padding:6px 12px; font-weight:800; font-size:.78rem; color:#555; cursor:pointer; flex:none; }
@@ -180,9 +193,22 @@
     <div id="shadeBox"></div>
   </div>
 
+  <!-- 3. 성경 목록 -->
+  <div class="card">
+    <h2>② 성경 목록 (첫 화면)</h2>
+    <div class="seg" id="listRoundSeg">
+      <button class="on" data-r="1">통독 전 (1독 하는 중)</button>
+      <button data-r="2">통독 후 (2독 차례)</button>
+    </div>
+    <div class="sum3" id="sum3"></div>
+    <div style="font-size:.78rem;font-weight:800;color:#00A896;margin:10px 0 6px;">구약 (39권)</div>
+    <div class="books" id="books"></div>
+    <p class="hint" id="listHint"></p>
+  </div>
+
   <!-- 2. 핀 -->
   <div class="card">
-    <h2>② 핀</h2>
+    <h2>③ 핀</h2>
     <div class="seg" id="kidSeg">
       <button class="on" data-k="0">1독 하는 중인 친구</button>
       <button data-k="1">2독 하는 중인 친구</button>
@@ -235,17 +261,21 @@
 
   // 분류별 3단계 색: 1번(지금 앱 색) → 2번 → 3번 이상
   // 8개 분류가 어우러지도록 같은 밝기·채도 단계로 맞춘 색 (색상만 다르고 진하기 단계는 같다)
-  const tone = (h, s1, s2, s3) => [`hsl(${h},${s1}%,70%)`, `hsl(${h},${s2}%,49%)`, `hsl(${h},${s3}%,31%)`];
+  // 배너(맑은 민트·하늘 파스텔)와 어울리게: 회색기 없이 밝고 맑은 파스텔 → 선명한 색
+  // 1번은 연한 파스텔이라 글씨를 같은 계열 진한 색으로(TEXT1)
+  const tone = (h, s) => [`hsl(${h},${s}%,80%)`, `hsl(${h},${s}%,64%)`, `hsl(${h},${Math.max(s - 8, 40)}%,48%)`];
   const SHADES = {
-    '모세오경': tone(140, 38, 38, 40),
-    '역사서':   tone(208, 52, 45, 48),
-    '시가서':   [`hsl(43,72%,66%)`, `hsl(36,62%,49%)`, `hsl(28,55%,33%)`],
-    '예언서':   tone(282, 32, 32, 36),
-    '복음서':   tone(16, 62, 52, 50),
-    '사도행전': tone(184, 42, 45, 50),
-    '서신서':   tone(250, 35, 35, 38),
-    '계시록':   tone(338, 50, 45, 45)
+    '모세오경': tone(135, 58),
+    '역사서':   tone(205, 78),
+    '시가서':   [`hsl(48,95%,72%)`, `hsl(40,95%,58%)`, `hsl(30,88%,50%)`],
+    '예언서':   tone(280, 55),
+    '복음서':   tone(15, 90),
+    '사도행전': tone(180, 60),
+    '서신서':   tone(250, 65),
+    '계시록':   tone(335, 78)
   };
+  const HUE = { '모세오경':135,'역사서':205,'시가서':35,'예언서':280,'복음서':15,'사도행전':180,'서신서':250,'계시록':335 };
+  const TEXT1 = cat => `hsl(${HUE[cat]},55%,26%)`;
   let style = 'C', bookIdx = 0, kid = 0, mark = 'dot';
   const $ = id => document.getElementById(id);
   const badge = c => c >= 4 ? '★' + c : ['', '', '②', '③'][c];
@@ -264,7 +294,7 @@
       else if (mark === 'dot') mk = c >= 4 ? `<span class="mk g">★${c}</span>` : `<span class="mk">${'<i></i>'.repeat(c)}</span>`;
       else if (mark === 'star') mk = c >= 4 ? `<span class="mk s">★${c}</span>` : `<span class="mk s">${'★'.repeat(c - 1)}</span>`;
     }
-    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]}"><span class="n">${n}</span><span class="d">${c && !(c < round) ? d : ''}</span>${mk}</div>`;
+    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]};--t1:${TEXT1(cat)}"><span class="n">${n}</span><span class="d">${c && !(c < round) ? d : ''}</span>${mk}</div>`;
   }
 
   function render() {
@@ -281,14 +311,12 @@
     $('rangeMsg').textContent = !rangeMode ? '' : rangeStart === null ? '처음 읽은 장을 누르세요' : `${rangeStart + 1}장부터 · 마지막 장을 누르세요`;
 
     // 진행: 1독, 2독(1독을 다 했을 때부터)
-    const r1 = cs.filter(c => c >= 1).length, r2 = cs.filter(c => c >= 2).length, r3 = cs.filter(c => c >= 3).length;
-    const row = (lbl, v, color, done) => `<div class="prog-row"><span class="lbl">${lbl}</span><span class="bar"><i style="width:${v / b.chapters * 100}%;background:${color}"></i></span><span class="num">${done ? '완료 ✓' : `${v}/${b.chapters}장`}</span></div>`;
-    const k = SHADES[b.cat];
-    const barColor = n => style === 'C' ? k[n - 1] : style === 'A' ? ['', `var(--r2)`, `var(--r3)`][n - 1] : 'var(--gold2)';
-    let h = row('1독', r1, k[0], r1 === b.chapters);
-    if (r2 > 0 || r1 === b.chapters) h += row('2독', r2, barColor(2), r2 === b.chapters);
-    if (r3 > 0) h += row('3독', r3, barColor(3), r3 === b.chapters);
-    $('prog').innerHTML = `<div style="font-size:.86rem;font-weight:800;margin-bottom:6px;">${b.name} <span style="font-size:.72rem;color:var(--muted);font-weight:600;">· ${b.cat}</span></div>` + h;
+    // 진행은 한 줄: 지금 회독 기준 "2독 39/50장"
+    const rn = cs.filter(c => c >= round).length;
+    const label = round === 1 ? '' : `${round}독 `;
+    $('prog').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;">
+      <span style="font-size:.86rem;font-weight:800;">${b.name} <span style="font-size:.72rem;color:var(--muted);font-weight:600;">· ${b.cat}</span></span>
+      <span style="font-size:.8rem;font-weight:800;color:${SHADES[b.cat][2]};">${label}${rn === b.chapters ? '완료 ✓' : `${rn} / ${b.chapters}장`}</span></div>`;
 
     const lg = $('legend');
     lg.className = 'legend style' + style;
@@ -417,6 +445,43 @@
     }));
     render();
   }
+  // ===== 성경 목록 =====
+  const OT = [['창세기','모세오경',50],['출애굽기','모세오경',40],['레위기','모세오경',27],['민수기','모세오경',36],['신명기','모세오경',34],
+    ['여호수아','역사서',24],['사사기','역사서',21],['룻기','역사서',4],['사무엘상','역사서',31],['사무엘하','역사서',24],['열왕기상','역사서',22],['열왕기하','역사서',25],
+    ['역대상','역사서',29],['역대하','역사서',36],['에스라','역사서',10],['느헤미야','역사서',13],['에스더','역사서',10],
+    ['욥기','시가서',42],['시편','시가서',150],['잠언','시가서',31],['전도서','시가서',12],['아가','시가서',8],
+    ['이사야','예언서',66],['예레미야','예언서',52],['예레미야애가','예언서',5],['에스겔','예언서',48],['다니엘','예언서',12],['호세아','예언서',14],['요엘','예언서',3],
+    ['아모스','예언서',9],['오바댜','예언서',1],['요나','예언서',4],['미가','예언서',7],['나훔','예언서',3],['하박국','예언서',3],['스바냐','예언서',3],['학개','예언서',2],['스가랴','예언서',14],['말라기','예언서',4]];
+  const pale = cat => SHADES[cat][0].replace(/\d+%\)$/, '93%)');
+  let listRound = 1;
+  function renderBooks() {
+    const R = listRound;
+    let totalNow = 0, totalAll = 0;
+    $('books').innerHTML = OT.map(([name, cat, n], i) => {
+      // 예시: 책마다 (지금 회독에서 읽은 장 수, 그 책을 다 읽은 횟수)
+      let level, cur;
+      if (R === 1) { level = i < 9 ? 1 : 0; cur = i < 9 ? n : (i < 14 ? Math.round(n * (0.2 + (i % 4) * 0.2)) : 0); if (i === 0) level = 1; }
+      else { level = i < 3 ? 2 : (i === 7 ? 3 : 1); cur = i < 3 || i === 7 ? n : (i < 8 ? Math.round(n * 0.4) : 0); }
+      totalNow += cur; totalAll += n;
+      const k = SHADES[cat];
+      const done = level >= R;                    // 이번 회독에서 이 책을 다 읽음
+      const past = R >= 2 && !done;               // 지난 회독에서만 다 읽음 → 연하게
+      const bg = done ? k[Math.min(level, 3) - 1] : past && cur === 0 ? k[0] : pale(cat);
+      const color = done ? (level === 1 ? TEXT1(cat) : '#fff') : past && cur === 0 ? TEXT1(cat) : k[2];
+      const dots = done && level >= 2 ? `<span class="mk">${'<i></i>'.repeat(Math.min(level, 3))}</span>` : '';
+      return `<div class="bk ${done ? 'done' : ''} ${past && cur === 0 ? 'past' : ''}" style="background:${bg};color:${color};border-color:${done ? bg : k[0]}">${dots}
+        <div class="nm">${name}</div><div class="ct">${done ? '✓' : `${cur}/${n}`}</div></div>`;
+    }).join('');
+    const pct = Math.round(totalNow / totalAll * 100);
+    const lbl = R === 1 ? '' : `${R}독 · `;
+    $('sum3').innerHTML = `<div><b>${pct}%</b><span>${lbl}구약</span></div><div><b>${R === 1 ? 81 : 23}%</b><span>${lbl}신약</span></div><div><b>${R === 1 ? 70 : 31}%</b><span>${lbl}전체</span></div>`;
+    $('listHint').innerHTML = R === 1
+      ? '통독 전: 지금과 거의 같아요. 다 읽은 책은 분류 색으로 채워지고, 읽는 중인 책은 "12/31"처럼 보여요.'
+      : '통독 후: 위 숫자는 <strong>2독 기준</strong>으로 바뀌어요. 2독까지 다 읽은 책은 <strong>더 진한 색 + 점</strong>, 1독만 한 책은 <strong>연하게</strong>, 2독 중인 책은 "12/31"로 보여요.';
+  }
+  $('listRoundSeg').onclick = e => { const r = e.target.dataset.r; if (!r) return; listRound = +r; [...$('listRoundSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === r)); renderBooks(); };
+  renderBooks();
+
   $('markSeg').onclick = e => { const m = e.target.dataset.m; if (!m) return; mark = m; [...$('markSeg').children].forEach(x => x.classList.toggle('on', x.dataset.m === m)); render(); };
   $('roundSeg').onclick = e => { const r = e.target.dataset.r; if (!r) return; [...$('roundSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === r)); setRound(+r); };
   $('bookSeg').onclick = e => { const b = e.target.dataset.b; if (b === undefined) return; bookIdx = +b; [...$('bookSeg').children].forEach(x => x.classList.toggle('on', x.dataset.b === b)); render(); };
