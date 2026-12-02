@@ -427,6 +427,7 @@
     .pin-medal .m { width: 34px; height: 34px; margin: 0 auto 3px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .95rem; position: relative;
       box-shadow: 0 2px 0 rgba(0,0,0,.12), inset 0 -3px 0 rgba(0,0,0,.1); }
     .pin-medal .m b { position: absolute; bottom: -4px; right: -6px; background: var(--awana-blue); color: #FFE08A; font-size: .5rem; border-radius: 99px; padding: 1px 4px; }
+    .pin-shelf-date { font-weight: 600; color: #9a8660; }
     .pin-medal .dt { display: block; font-weight: 600; color: #9a8660; font-size: .55rem; }
     .finish-card { background: #fff; border: 1.5px solid #E3D3AE; border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; font-size: .75rem; color: #5b4a2a; }
     .finish-card span { display: block; font-size: .62rem; color: #9a8660; margin-top: 1px; }
@@ -2863,6 +2864,19 @@
       // ---------- 🎯 도전 중인 핀 ----------
       // 핀 범위(분류 이름 또는 구약·신약·신구약)에서 n번 이상 읽은 장 수 / 전체 장 수
       const inScope = (scope, b) => scope === '신구약' || (scope === '구약' ? b.testament === 'OT' : scope === '신약' ? b.testament === 'NT' : b.category === scope);
+      // 범위를 n번째로 다 읽은 날 (모든 장의 n번째 날짜 중 가장 늦은 날). 아직이면 '', 지난 기록뿐이면 '이전'
+      const scopeFinishDate = (scope, n) => {
+        let last = '';
+        for (const b of BIBLE_STRUCTURE) {
+          if (!inScope(scope, b)) continue;
+          for (let ch = 1; ch <= b.chapters; ch++) {
+            const d = readDates(userReadMap[`${b.name}_${ch}`]);
+            if (d.length < n) return '';
+            if (d[n - 1] > last) last = d[n - 1];
+          }
+        }
+        return last === PAST_READ_DATE ? '이전' : fmtYmdDots(last);
+      };
       const scopeProgress = (scope, n) => {
         let k = 0, total = 0;
         BIBLE_STRUCTURE.forEach(b => {
@@ -2921,14 +2935,22 @@
         const finHtml = fin && fin.finish
           ? `<div class="finish-card">🎉 <strong>${n}독 완주</strong> · ${fmtYmdDots(fin.finish)}<span>${fin.start ? `${fmtYmdDots(fin.start)} 시작 · ${fin.days}일 걸렸어요 · ` : ''}1,189장</span></div>`
           : '';
-        const medals = rounds[n].slice().sort((a, b) => order(a) - order(b)).map(p => `
-          <div class="pin-medal"><div class="m" style="background:${pinColor(p)}">${pinIcon(p)}${n >= 2 ? `<b>${n}</b>` : ''}</div>${escapeHtml(pinScope(p) === '신구약' ? '통독' : pinScope(p))}<span class="dt">${fmtYmdDots(userPinDates[p])}</span></div>`).join('');
-        return `<div class="pin-shelf-title">${n}독</div>${finHtml}${medals ? `<div class="pin-shelf-row">${medals}</div>` : ''}`;
+        // 메달 아래: 그 범위를 다 읽은 날(완독일) + 핀을 받은 날(알 때만)
+        const medals = rounds[n].slice().sort((a, b) => order(a) - order(b)).map(p => {
+          const done = scopeFinishDate(pinScope(p), n);
+          const got = fmtYmdDots(userPinDates[p]);
+          return `
+          <div class="pin-medal"><div class="m" style="background:${pinColor(p)}">${pinIcon(p)}${n >= 2 ? `<b>${n}</b>` : ''}</div>${escapeHtml(pinScope(p) === '신구약' ? '통독' : pinScope(p))}`
+            + (done ? `<span class="dt">완독 ${done}</span>` : '')
+            + (got ? `<span class="dt">받음 ${got}</span>` : '') + `</div>`;
+        }).join('');
+        const titleDate = n === R ? ' <span class="pin-shelf-date">· 읽는 중</span>' : '';   // 완주한 회독은 아래 완주 카드에 날짜가 있다
+        return `<div class="pin-shelf-title">${n}독${titleDate}</div>${finHtml}${medals ? `<div class="pin-shelf-row">${medals}</div>` : ''}`;
       }).join('');
 
       document.getElementById('pinDashboard').innerHTML = `
         <div class="pin-section-title">🎯 도전 중인 핀</div>
-        ${goalHtml ? `<div class="pin-goal-grid">${goalHtml}</div>` : '<div class="small text-muted">받을 수 있는 핀을 모두 받았어요! 👏</div>'}
+        ${goalHtml ? `<div class="pin-goal-grid">${goalHtml}</div>` : '<div class="small text-muted">위 카드의 구약·신약·신구약 진도를 다 채우면 다음 핀을 받아요 👆</div>'}
         <div class="pin-section-title mt-3">🏆 핀 보관함 <span class="text-muted fw-normal" style="font-size:.68rem;">${granted.length}개</span></div>
         ${shelfHtml ? `<div class="pin-shelf">${shelfHtml}</div>` : '<div class="small text-muted">아직 받은 핀이 없어요. 다 읽으면 선생님께 받을 수 있어요!</div>'}
       `;
@@ -3576,8 +3598,7 @@
 
       users.forEach(u => {
         let last = '', tw = 0, lw = 0, r28 = 0, p28 = 0;
-        Object.values(u.readChaptersMap || {}).forEach(item => {
-          const d = getFullDateStr(item);
+        forEachReadDate(u.readChaptersMap, d => {   // 다시 읽은 날도 모두 센다
           if (!d || d === PAST_READ_DATE) return;
           if (d > last) last = d;
           if (d >= thisWeekStart && d <= today) tw++;
