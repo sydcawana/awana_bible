@@ -73,6 +73,13 @@
   .shade-table th:first-child { width:64px; text-align:left; }
   .shade-table td.sw { height:22px; border-radius:6px; color:#fff; text-align:center; font-weight:800; }
 
+  /* 버튼 안 작은 표시 (오른쪽 위) */
+  .ch .mk { position:absolute; top:3px; right:4px; display:flex; gap:2px; line-height:1; }
+  .ch .mk i { width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.95; display:block; }
+  .ch .mk.s { font-size:.5rem; letter-spacing:-1px; top:2px; right:3px; }
+  .ch.c4 .mk.s, .ch.c4 .mk.g { color:#FFD54F; }
+  .ch .mk.g { font-size:.55rem; top:2px; right:3px; }
+
   .legend { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
   .legend .ch { width:46px; height:36px; cursor:default; }
   .legend span.t { font-size:.68rem; color:var(--muted); display:block; text-align:center; margin-top:3px; }
@@ -135,6 +142,12 @@
       <button class="on" data-s="C">C안 · 진하게</button>
       <button data-s="A">A안 · 남색</button>
       <button data-s="B">B안 · 금테</button>
+    </div>
+    <div class="seg" id="markSeg">
+      <button class="on" data-m="dot">표시 · 점</button>
+      <button data-m="star">표시 · 별</button>
+      <button data-m="none">표시 없음</button>
+      <button data-m="badge">동그라미 숫자</button>
     </div>
     <div class="seg" id="roundSeg">
       <button class="on" data-r="1">통독 전 (1독 하는 중)</button>
@@ -217,7 +230,7 @@
     '서신서':   ['#9575CD', '#5E35B1', '#311B92'],
     '계시록':   ['#F06292', '#D81B60', '#880E4F']
   };
-  let style = 'C', bookIdx = 0, kid = 0;
+  let style = 'C', bookIdx = 0, kid = 0, mark = 'dot';
   const $ = id => document.getElementById(id);
   const badge = c => c >= 4 ? '★' + c : ['', '', '②', '③'][c];
 
@@ -229,7 +242,13 @@
   function chHtml(c, n, d, cat) {
     const cls = (c === 0 ? '' : 'c' + Math.min(c, 4)) + (c > 0 && c < round ? ' past' : '');
     const k = SHADES[cat];
-    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]}"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${c >= 2 ? `<span class="b">${badge(c)}</span>` : ''}</div>`;
+    let mk = '';
+    if (c >= 2 && !(c < round)) {
+      if (mark === 'badge') mk = `<span class="b">${badge(c)}</span>`;
+      else if (mark === 'dot') mk = c >= 4 ? `<span class="mk g">★${c}</span>` : `<span class="mk">${'<i></i>'.repeat(c)}</span>`;
+      else if (mark === 'star') mk = c >= 4 ? `<span class="mk s">★${c}</span>` : `<span class="mk s">${'★'.repeat(c - 1)}</span>`;
+    }
+    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]}"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${mk}</div>`;
   }
 
   function render() {
@@ -255,7 +274,7 @@
     lg.innerHTML = [0, 1, 2, 3, 4].map(c => `<div>${chHtml(c, 7, '12/1', b.cat)}<span class="t">${c === 0 ? '안 읽음' : c >= 4 ? '4번 이상' : c + '번'}${c > 0 && c < round ? ' (지난 회독)' : ''}</span></div>`).join('');
     $('shadeBox').innerHTML = style !== 'C' ? '' :
       `<table class="shade-table"><tr><th></th><th>1번</th><th>2번</th><th>3번 이상</th></tr>` +
-      Object.keys(SHADES).map(c => `<tr><th>${c}</th>${SHADES[c].map((col, i) => `<td class="sw" style="background:${col};${i === 0 && c === '시가서' ? 'color:#5a3d00;' : ''}">${['', '②', '③'][i]}</td>`).join('')}</tr>`).join('') +
+      Object.keys(SHADES).map(c => `<tr><th>${c}</th>${SHADES[c].map((col, i) => `<td class="sw" style="background:${col};${i === 0 && c === '시가서' ? 'color:#5a3d00;' : ''}"></td>`).join('')}</tr>`).join('') +
       `</table>`;
     $('styleHint').innerHTML = style === 'C'
       ? '<strong>C안</strong>: 책 분류 색은 그대로, 읽을수록 <strong>진해져요</strong>. (연두 → 초록 → 진초록, 하늘 → 파랑 → 남색) 4번부터는 노란 ★ 표시가 붙어요.'
@@ -349,6 +368,7 @@
     }));
     render();
   }
+  $('markSeg').onclick = e => { const m = e.target.dataset.m; if (!m) return; mark = m; [...$('markSeg').children].forEach(x => x.classList.toggle('on', x.dataset.m === m)); render(); };
   $('roundSeg').onclick = e => { const r = e.target.dataset.r; if (!r) return; [...$('roundSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === r)); setRound(+r); };
   $('bookSeg').onclick = e => { const b = e.target.dataset.b; if (b === undefined) return; bookIdx = +b; [...$('bookSeg').children].forEach(x => x.classList.toggle('on', x.dataset.b === b)); render(); };
   $('kidSeg').onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; kid = +k; [...$('kidSeg').children].forEach(x => x.classList.toggle('on', x.dataset.k === k)); renderPins(); };
