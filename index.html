@@ -3448,9 +3448,17 @@
             toast((res && res.message) || '비밀번호를 바꾸지 못했어요.', 'warning');
           }
         })
-        .withFailureHandler(() => {
+        .withFailureHandler(err => {
           done();
-          toast('인터넷 연결이 불안정해 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.', 'error');
+          const msg = String((err && err.message) || '');
+          if (msg.includes('허용되지 않은 요청')) {
+            // 화면은 새 버전인데 서버(Apps Script)가 아직 이 기능이 없는 버전일 때
+            toast('아직 비밀번호 바꾸기를 쓸 수 없어요. 선생님(관리자)께 알려 주세요. (서버 업데이트 필요)', 'warning', 6000);
+          } else if (msg && !/fetch|network|Failed|서버 응답 오류/i.test(msg)) {
+            toast(msg, 'warning');
+          } else {
+            toast('인터넷 연결이 불안정해 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.', 'error');
+          }
         })
         .changeMyPassword(currentUser.id, currentUser.token, curPw, newPw);
     }
