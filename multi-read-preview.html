@@ -61,6 +61,18 @@
   .styleB .ch.c4 { background:linear-gradient(135deg,var(--gold1),var(--gold2)); color:#5a3d00; }
   .styleB .ch .b { background:#fff; color:#C98A00; border:1.5px solid var(--gold2); }
 
+  /* 안 C: 같은 분류 색이 점점 진해짐 (연두 → 초록 → 진초록) */
+  .styleC .ch.c2 { background:var(--k2); border-color:var(--k2); color:#fff; }
+  .styleC .ch.c3, .styleC .ch.c4 { background:var(--k3); border-color:var(--k3); color:#fff; }
+  .styleC .ch .b { background:#fff; color:var(--k3); border:1.5px solid var(--k3); }
+  .styleC .ch.c4 .b { background:var(--yellow); color:var(--blue); border-color:var(--yellow); }
+
+  .shade-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:4px; margin-top:12px; font-size:.7rem; }
+  .shade-table th { font-weight:700; color:var(--muted); text-align:left; }
+  .shade-table tr:first-child th { text-align:center; }
+  .shade-table th:first-child { width:64px; text-align:left; }
+  .shade-table td.sw { height:22px; border-radius:6px; color:#fff; text-align:center; font-weight:800; }
+
   .legend { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
   .legend .ch { width:46px; height:36px; cursor:default; }
   .legend span.t { font-size:.68rem; color:var(--muted); display:block; text-align:center; margin-top:3px; }
@@ -120,8 +132,9 @@
   <div class="card" id="chCard">
     <h2>① 장 버튼 색</h2>
     <div class="seg" id="styleSeg">
-      <button class="on" data-s="A">A안 · 진한 색으로</button>
-      <button data-s="B">B안 · 금테 도장</button>
+      <button class="on" data-s="C">C안 · 진하게</button>
+      <button data-s="A">A안 · 남색</button>
+      <button data-s="B">B안 · 금테</button>
     </div>
     <div class="seg" id="roundSeg">
       <button class="on" data-r="1">통독 전 (1독 하는 중)</button>
@@ -138,6 +151,7 @@
 
     <div class="legend styleA" id="legend"></div>
     <p class="hint" id="styleHint"></p>
+    <div id="shadeBox"></div>
   </div>
 
   <!-- 2. 핀 -->
@@ -192,7 +206,18 @@
   }));
   const lastDate = BOOKS.map(b => Array.from({ length:b.chapters }, () => DATES[Math.floor(rnd() * DATES.length)]));
 
-  let style = 'A', bookIdx = 0, kid = 0;
+  // 분류별 3단계 색: 1번(지금 앱 색) → 2번 → 3번 이상
+  const SHADES = {
+    '모세오경': ['#81C784', '#388E3C', '#1B5E20'],
+    '역사서':   ['#64B5F6', '#1E88E5', '#0D47A1'],
+    '시가서':   ['#FFD54F', '#FFA000', '#E65100'],
+    '예언서':   ['#BA68C8', '#8E24AA', '#4A148C'],
+    '복음서':   ['#FF8A65', '#F4511E', '#BF360C'],
+    '사도행전': ['#4DD0E1', '#00ACC1', '#006064'],
+    '서신서':   ['#9575CD', '#5E35B1', '#311B92'],
+    '계시록':   ['#F06292', '#D81B60', '#880E4F']
+  };
+  let style = 'C', bookIdx = 0, kid = 0;
   const $ = id => document.getElementById(id);
   const badge = c => c >= 4 ? '★' + c : ['', '', '②', '③'][c];
 
@@ -203,29 +228,39 @@
 
   function chHtml(c, n, d, cat) {
     const cls = (c === 0 ? '' : 'c' + Math.min(c, 4)) + (c > 0 && c < round ? ' past' : '');
-    return `<div class="ch ${cls}" style="--cat:var(--cat-${cat})"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${c >= 2 ? `<span class="b">${badge(c)}</span>` : ''}</div>`;
+    const k = SHADES[cat];
+    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]}"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${c >= 2 ? `<span class="b">${badge(c)}</span>` : ''}</div>`;
   }
 
   function render() {
     const b = BOOKS[bookIdx], cs = counts[bookIdx];
     const grid = $('grid');
     grid.className = 'grid style' + style;
+    $('chCard').className = 'card';
     grid.innerHTML = cs.map((c, i) => chHtml(c, i + 1, lastDate[bookIdx][i], b.cat)).join('');
     [...grid.children].forEach((el, i) => el.onclick = () => tap(i));
 
     // 진행: 1독, 2독(1독을 다 했을 때부터)
     const r1 = cs.filter(c => c >= 1).length, r2 = cs.filter(c => c >= 2).length, r3 = cs.filter(c => c >= 3).length;
     const row = (lbl, v, color, done) => `<div class="prog-row"><span class="lbl">${lbl}</span><span class="bar"><i style="width:${v / b.chapters * 100}%;background:${color}"></i></span><span class="num">${done ? '완료 ✓' : `${v}/${b.chapters}장`}</span></div>`;
-    let h = row('1독', r1, `var(--cat-${b.cat})`, r1 === b.chapters);
-    if (r2 > 0 || r1 === b.chapters) h += row('2독', r2, style === 'A' ? 'var(--r2)' : 'var(--gold2)', r2 === b.chapters);
-    if (r3 > 0) h += row('3독', r3, style === 'A' ? 'var(--r3)' : 'var(--gold2)', r3 === b.chapters);
+    const k = SHADES[b.cat];
+    const barColor = n => style === 'C' ? k[n - 1] : style === 'A' ? ['', `var(--r2)`, `var(--r3)`][n - 1] : 'var(--gold2)';
+    let h = row('1독', r1, k[0], r1 === b.chapters);
+    if (r2 > 0 || r1 === b.chapters) h += row('2독', r2, barColor(2), r2 === b.chapters);
+    if (r3 > 0) h += row('3독', r3, barColor(3), r3 === b.chapters);
     $('prog').innerHTML = `<div style="font-size:.86rem;font-weight:800;margin-bottom:6px;">${b.name} <span style="font-size:.72rem;color:var(--muted);font-weight:600;">· ${b.cat}</span></div>` + h;
 
     const lg = $('legend');
     lg.className = 'legend style' + style;
     lg.innerHTML = [0, 1, 2, 3, 4].map(c => `<div>${chHtml(c, 7, '12/1', b.cat)}<span class="t">${c === 0 ? '안 읽음' : c >= 4 ? '4번 이상' : c + '번'}${c > 0 && c < round ? ' (지난 회독)' : ''}</span></div>`).join('');
-    $('styleHint').innerHTML = style === 'A'
-      ? '<strong>A안</strong>: 1번은 지금처럼 분류 색, 2번은 <strong>남색</strong>, 3번은 <strong>진보라</strong>, 4번부터 <strong>금색</strong>. 어느 책이든 두 번째부터는 확 달라 보여요.'
+    $('shadeBox').innerHTML = style !== 'C' ? '' :
+      `<table class="shade-table"><tr><th></th><th>1번</th><th>2번</th><th>3번 이상</th></tr>` +
+      Object.keys(SHADES).map(c => `<tr><th>${c}</th>${SHADES[c].map((col, i) => `<td class="sw" style="background:${col};${i === 0 && c === '시가서' ? 'color:#5a3d00;' : ''}">${['', '②', '③'][i]}</td>`).join('')}</tr>`).join('') +
+      `</table>`;
+    $('styleHint').innerHTML = style === 'C'
+      ? '<strong>C안</strong>: 책 분류 색은 그대로, 읽을수록 <strong>진해져요</strong>. (연두 → 초록 → 진초록, 하늘 → 파랑 → 남색) 4번부터는 노란 ★ 표시가 붙어요.'
+      : style === 'A'
+      ?'<strong>A안</strong>: 1번은 지금처럼 분류 색, 2번은 <strong>남색</strong>, 3번은 <strong>진보라</strong>, 4번부터 <strong>금색</strong>. 어느 책이든 두 번째부터는 확 달라 보여요.'
       : '<strong>B안</strong>: 분류 색은 그대로 두고, 2번부터 <strong>금테 + ②③ 도장</strong>. 4번부터는 금색. 책 색깔은 유지되지만 A안보다 덜 눈에 띄어요.';
   }
 
