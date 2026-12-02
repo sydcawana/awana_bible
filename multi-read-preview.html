@@ -44,6 +44,9 @@
   .ch .b { position:absolute; top:-5px; right:-4px; min-width:16px; height:16px; padding:0 3px; border-radius:99px; font-size:.6rem; font-weight:900;
            display:flex; align-items:center; justify-content:center; line-height:1; box-shadow:0 1px 2px rgba(0,0,0,.25); }
   .ch.c1 { background:var(--cat); border-color:var(--cat); color:#fff; }
+  /* 통독 후: 지난 회독에서만 읽은 장은 연하게 (이번 회독에서 아직 안 읽은 장) */
+  .ch.past { opacity:.35; }
+  .ch.past .b { display:none; }
 
   /* 안 A: 2번째부터 진한 색으로 확 바뀜 */
   .styleA .ch.c2 { background:var(--r2); border-color:var(--r2); color:#fff; }
@@ -120,6 +123,10 @@
       <button class="on" data-s="A">A안 · 진한 색으로</button>
       <button data-s="B">B안 · 금테 도장</button>
     </div>
+    <div class="seg" id="roundSeg">
+      <button class="on" data-r="1">통독 전 (1독 하는 중)</button>
+      <button data-r="2">통독 후 (2독 차례)</button>
+    </div>
     <div class="seg" id="bookSeg">
       <button class="on" data-b="0">창세기</button>
       <button data-b="1">사무엘상</button>
@@ -195,7 +202,7 @@
   }
 
   function chHtml(c, n, d, cat) {
-    const cls = c === 0 ? '' : 'c' + Math.min(c, 4);
+    const cls = (c === 0 ? '' : 'c' + Math.min(c, 4)) + (c > 0 && c < round ? ' past' : '');
     return `<div class="ch ${cls}" style="--cat:var(--cat-${cat})"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${c >= 2 ? `<span class="b">${badge(c)}</span>` : ''}</div>`;
   }
 
@@ -216,23 +223,33 @@
 
     const lg = $('legend');
     lg.className = 'legend style' + style;
-    lg.innerHTML = [0, 1, 2, 3, 4].map(c => `<div>${chHtml(c, 7, '12/1', b.cat)}<span class="t">${c === 0 ? '안 읽음' : c >= 4 ? '4번 이상' : c + '번'}</span></div>`).join('');
+    lg.innerHTML = [0, 1, 2, 3, 4].map(c => `<div>${chHtml(c, 7, '12/1', b.cat)}<span class="t">${c === 0 ? '안 읽음' : c >= 4 ? '4번 이상' : c + '번'}${c > 0 && c < round ? ' (지난 회독)' : ''}</span></div>`).join('');
     $('styleHint').innerHTML = style === 'A'
       ? '<strong>A안</strong>: 1번은 지금처럼 분류 색, 2번은 <strong>남색</strong>, 3번은 <strong>진보라</strong>, 4번부터 <strong>금색</strong>. 어느 책이든 두 번째부터는 확 달라 보여요.'
       : '<strong>B안</strong>: 분류 색은 그대로 두고, 2번부터 <strong>금테 + ②③ 도장</strong>. 4번부터는 금색. 책 색깔은 유지되지만 A안보다 덜 눈에 띄어요.';
   }
 
-  // 장 누르기: 안 읽은 장 → 1번째, 읽은 장 → 화면 안 확인창
+  // 장 누르기
+  //  - 지금 회독(round)에서 아직 안 읽은 장 → 묻지 않고 바로 기록
+  //    (통독 전엔 0번 읽은 장, 통독 후엔 1번만 읽은 장)
+  //  - 이번 회독에서 이미 읽은 장 → "또 읽었어요?" 확인
   let sheetIdx = -1;
+  let round = 1;   // 통독 전 = 1독 차례, 통독 후 = 2독 차례
   function tap(i) {
     const cs = counts[bookIdx];
-    if (cs[i] === 0) { cs[i] = 1; lastDate[bookIdx][i] = '오늘'; render(); toast('띠링! 1번째로 읽었어요'); return; }
+    if (cs[i] < round) {
+      cs[i]++; lastDate[bookIdx][i] = '오늘'; render();
+      toast(cs[i] === 1 ? '띠링! 읽었어요' : `띠링! ${cs[i]}독 기록 완료`);
+      return;
+    }
     sheetIdx = i;
     const n = cs[i] + 1;
-    $('sheetTitle').textContent = `${BOOKS[bookIdx].name} ${i + 1}장을 또 읽었어요? 📖`;
-    $('sheetText').innerHTML = `지금까지 <strong>${cs[i]}번</strong> 읽은 장이에요. (마지막 ${lastDate[bookIdx][i]})`;
-    $('sheetMain').innerHTML = `${n}번째로 기록하기 ✨`;
-    $('sheetUndo').innerHTML = `마지막 기록 지우기<span class="tag">실제 앱에서는 오늘 누른 기록일 때만 나와요</span>`;
+    $('sheetTitle').textContent = `${BOOKS[bookIdx].name} ${i + 1}장은 이미 읽었어요 📖`;
+    $('sheetText').innerHTML = round === 1
+      ? `한 번 더 읽은 거라면 <strong>두 번째 읽기</strong>로 기록할게요. (마지막 ${lastDate[bookIdx][i]})`
+      : `지금까지 <strong>${cs[i]}번</strong> 읽은 장이에요. 또 읽었다면 ${n}번째로 기록할게요. (마지막 ${lastDate[bookIdx][i]})`;
+    $('sheetMain').innerHTML = `네, ${n}번째로 읽었어요 ✨`;
+    $('sheetUndo').innerHTML = `잘못 눌렀어요 · 마지막 기록 지우기<span class="tag">실제 앱에서는 오늘 누른 기록일 때만 나와요</span>`;
     $('sheetBg').classList.add('on');
   }
   $('sheetMain').onclick = () => { const cs = counts[bookIdx]; cs[sheetIdx]++; lastDate[bookIdx][sheetIdx] = '오늘'; closeSheet(); render(); toast(`${cs[sheetIdx]}번째로 기록했어요!`); };
@@ -285,10 +302,23 @@
   }
 
   $('styleSeg').onclick = e => { const s = e.target.dataset.s; if (!s) return; style = s; [...$('styleSeg').children].forEach(x => x.classList.toggle('on', x.dataset.s === s)); render(); };
+  // 통독 전/후 예시 데이터
+  const base = counts.map(a => a.slice());
+  function setRound(r) {
+    round = r;
+    counts.forEach((a, bi) => base[bi].forEach((c, i) => {
+      // 통독 전: 2번 이상은 몇 장만 (특정 장을 다시 읽은 경우), 안 읽은 장도 있음
+      // 통독 후: 모든 장 1번 이상, 앞쪽 일부만 2독
+      a[i] = r === 1 ? (bi === 0 ? (i < 2 ? 2 : (i < 40 ? 1 : 0)) : (bi === 1 ? (i < 20 ? 1 : 0) : (i === 4 ? 2 : (i < 12 ? 1 : 0))))
+                     : Math.max(1, c);
+    }));
+    render();
+  }
+  $('roundSeg').onclick = e => { const r = e.target.dataset.r; if (!r) return; [...$('roundSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === r)); setRound(+r); };
   $('bookSeg').onclick = e => { const b = e.target.dataset.b; if (b === undefined) return; bookIdx = +b; [...$('bookSeg').children].forEach(x => x.classList.toggle('on', x.dataset.b === b)); render(); };
   $('kidSeg').onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; kid = +k; [...$('kidSeg').children].forEach(x => x.classList.toggle('on', x.dataset.k === k)); renderPins(); };
 
-  render();
+  setRound(1);
   renderPins();
 </script>
 </body>
