@@ -328,6 +328,42 @@
     #dispGroup { border-radius: 8px; padding: .35em .6em; font-size: .72rem; }
     .profile-stats-toggle { color: #6B7785; font-size: .76rem; font-weight: 600; margin-top: 10px; padding-top: 8px !important; border-top: 1px solid #EEF1F4 !important; border-radius: 0; }
 
+    /* 통계 창: 글씨 크기·색을 앱 다른 부분과 맞춤 */
+    #statsModal .modal-content { border-radius: 16px; }
+    #statsModal .modal-header-title { font-size: .95rem !important; color: #1F2A37; }
+    #statsModal .stats-name-highlight { background: #EEF1F4; color: var(--awana-blue); padding: 2px 8px; }
+    #statsModal .period-stat-card { background: #F6F8FA; border: 0; border-radius: 12px; padding: 7px 2px; }
+    #statsModal .period-stat-val { font-size: 1.05rem; color: var(--awana-blue); }
+    #statsModal .period-stat-lbl { font-size: .68rem; color: #8A94A0; font-weight: 600; }
+    #statsModal h6 { font-size: .82rem !important; color: #1F2A37; border-color: #EEF1F4 !important; }
+    #statsModal .month-stat-card { border-color: #E3E8EE; border-radius: 10px; padding: 5px 2px; }
+    #statsModal .month-stat-card .fw-bold { font-size: .75rem !important; color: #1F2A37; }
+    #statsModal .month-stat-card.active .fw-bold { color: #fff; }
+    #statsModal .month-badge { background: #EEF1F4 !important; color: var(--awana-blue) !important; font-weight: 700; }
+    #statsModal .month-stat-card.active .month-badge { background: #fff !important; }
+    #statsModal #dailyDetailSection { background: #F6F8FA !important; border: 0 !important; border-radius: 12px; }
+    #statsModal #selectedMonthTitle { color: var(--awana-blue) !important; font-size: .78rem !important; }
+    #statsModal #dailyAvgBadge { background: #fff !important; color: var(--awana-blue); font-weight: 700; border: 1px solid #E3E8EE; }
+    #statsModal .calendar-header-cell { background: #fff; color: #6B7785; font-weight: 700; font-size: .68rem; }
+    #statsModal .calendar-day-cell { border-color: #EEF1F4; }
+    #statsModal .cal-day-num { font-size: .66rem; }
+    #statsModal .category-header { background: #F6F8FA !important; border-radius: 10px !important; }
+    #statsModal .category-header span { font-size: .78rem !important; font-weight: 700; color: #1F2A37 !important; }
+    #statsModal .category-header span:last-child { color: #6B7785 !important; font-weight: 600; }
+    #statsModal .text-ot, #statsModal .text-nt { font-size: .78rem !important; }
+
+    /* 로그인 상태 유지 · 저장된 이름 */
+    .keep-login { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: .82rem; color: #333; cursor: pointer; }
+    .keep-login input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--awana-blue); }
+    .keep-login small { display: block; font-size: .7rem; color: #8A94A0; margin-top: 2px; }
+    .saved-logins { background: #F6F8FA; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+    .saved-logins .t { font-size: .76rem; font-weight: 800; color: var(--awana-blue); margin-bottom: 8px; }
+    .saved-login-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .saved-login { display: inline-flex; align-items: center; border: 1px solid #DCE3EA; background: #fff; border-radius: 999px; overflow: hidden; }
+    .saved-login .go { border: 0; background: none; padding: 8px 4px 8px 12px; font-weight: 800; font-size: .9rem; color: #1F2A37; }
+    .saved-login .go .badge { font-size: .6rem; margin-right: 4px; vertical-align: 2px; }
+    .saved-login .rm { border: 0; background: none; padding: 8px 10px 8px 6px; color: #ADB5BD; font-size: .8rem; }
+
     #testamentTab .nav-link:not(.active) { color: #8A94A0; }
     #bookProgressText { background: #EEF1F4 !important; color: var(--awana-blue); font-weight: 700; border-radius: 8px; }
     #selectedBookTitle { color: #1F2A37; }
@@ -776,6 +812,9 @@
         </li>
       </ul>
 
+      <!-- 이 기기에 저장된 이름: 누르면 비밀번호 없이 바로 로그인 (엄마 폰·형제가 같이 쓰는 경우) -->
+      <div id="savedLoginsBox" class="saved-logins" style="display:none;"></div>
+
       <!-- 3. 예쁘게 디자인 개선된 소속, 이름, 비밀번호 입력 영역 -->
       <form id="authForm" onsubmit="handleAuth(event)">
         <div class="form-custom-card">
@@ -795,18 +834,23 @@
             <label class="form-custom-label text-success">
               <i class="fa-solid fa-user text-success"></i>이름
             </label>
-            <input type="text" id="userName" class="form-control form-control-styled fw-bold" placeholder="이름을 입력하세요">
+            <input type="text" id="userName" name="username" autocomplete="username" class="form-control form-control-styled fw-bold" placeholder="이름을 입력하세요">
           </div>
 
           <div>
             <label class="form-custom-label text-danger" id="pwLabel">
               <i class="fa-solid fa-key text-danger"></i>비밀번호 (숫자 4자리 ~ 8자리)
             </label>
-            <input type="password" id="userPw" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control form-control-styled fw-bold" placeholder="비밀번호 입력" required>
+            <input type="password" id="userPw" name="password" autocomplete="current-password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control form-control-styled fw-bold" placeholder="비밀번호 입력" required>
             <div class="form-text text-muted" id="pwHelpText" style="font-size:0.75rem; margin-top:4px;">
               숫자로만 입력해주세요
             </div>
           </div>
+
+          <label class="keep-login" id="keepLoginRow">
+            <input type="checkbox" id="keepLogin" checked>
+            <span>이 기기에 저장하고 <strong>다음부터 자동 로그인</strong><small>비밀번호는 저장하지 않아요 · 엄마 폰처럼 여러 명이 써도 이름별로 저장돼요</small></span>
+          </label>
 
         </div>
 
@@ -835,12 +879,8 @@
           </div>
         </div>
 
-        <button type="button" class="btn p-0 border-0 bg-transparent w-100 d-flex justify-content-center align-items-center gap-1 profile-stats-toggle" onclick="toggleReadingStats()" id="readingStatsToggleBtn">
-          <span id="readingStatsLabel">구약 / 신약 / 신구약 통독 비율</span>
-          <i class="fa-solid fa-chevron-down" id="readingStatsChevron"></i>
-        </button>
-
-        <div id="readingStatsWrapper" style="display:none;">
+        <!-- 진도 카드: 펼치기 버튼 없이 항상 보인다 (V12.1) -->
+        <div id="readingStatsWrapper">
           <div class="stat-mini-grid">
             <div class="stat-mini">
               <div class="progress-title" id="otTitle">구약</div>
@@ -1547,6 +1587,7 @@
       initAppDialog();
       updateGroupSelectColor(document.getElementById('userGroup'));
       init15WeeksSelector();
+      tryAutoLogin();
     });
 
     // 창을 닫거나 새로고침 하는 경우, 저장 대기 중인 변경사항이 있으면 즉시 저장을 시도한다.
@@ -1606,6 +1647,102 @@
         pwLabel.innerHTML = '<i class="fa-solid fa-key text-danger me-1"></i>관리자 비밀번호';
         btn.innerText = '관리자 로그인';
       }
+      // 휴대폰 비밀번호 저장 기능: 등록 때는 '새 비밀번호', 로그인 때는 '지금 비밀번호'로 알려 준다
+      document.getElementById('userPw').setAttribute('autocomplete', mode === 'register' ? 'new-password' : mode === 'admin' ? 'off' : 'current-password');
+      document.getElementById('keepLoginRow').style.display = mode === 'admin' ? 'none' : 'flex';
+      renderSavedLogins();
+    }
+
+    // ------------------------------------------------------------
+    // 로그인 상태 유지 · 이 기기에 저장된 이름 (V12.1)
+    //   기기에는 비밀번호가 아니라 서버가 만든 열쇠(rememberToken)만 저장한다.
+    //   엄마 폰처럼 여러 명이 쓰면 이름별로 저장되고, 로그인 화면에서 이름을 누르면 바로 들어간다.
+    //   앱을 열면 마지막에 쓴 사람으로 자동 로그인 (로그아웃하면 자동 로그인만 멈춤, 이름은 남음)
+    // ------------------------------------------------------------
+    const SAVED_LOGINS_KEY = 'otngSavedLogins';
+    const AUTO_LOGIN_KEY = 'otngAutoLogin';
+    function getSavedLogins() {
+      try {
+        const a = JSON.parse(localStorage.getItem(SAVED_LOGINS_KEY) || '[]');
+        return Array.isArray(a) ? a.filter(x => x && x.id && x.token) : [];
+      } catch (e) { return []; }
+    }
+    function setSavedLogins(list) {
+      try { localStorage.setItem(SAVED_LOGINS_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+    }
+    function rememberLogin(user, token) {
+      if (!user || !token) return;
+      const list = getSavedLogins().filter(x => x.id !== user.id);
+      list.unshift({ id: user.id, name: user.name, group: user.group, token });
+      setSavedLogins(list);
+      try { localStorage.setItem(AUTO_LOGIN_KEY, user.id); } catch (e) {}
+    }
+    function forgetLogin(id) {
+      setSavedLogins(getSavedLogins().filter(x => x.id !== id));
+      try { if (localStorage.getItem(AUTO_LOGIN_KEY) === id) localStorage.removeItem(AUTO_LOGIN_KEY); } catch (e) {}
+      renderSavedLogins();
+    }
+    // 로그인 성공 때: '이 기기에 저장'을 켰으면 저장, 껐으면 이 기기에서 지운다
+    function applyKeepLogin(user, token) {
+      const keep = document.getElementById('keepLogin');
+      if (keep && keep.checked) rememberLogin(user, token);
+      else if (user) forgetLogin(user.id);
+    }
+
+    function renderSavedLogins(loadingName) {
+      const box = document.getElementById('savedLoginsBox');
+      if (!box) return;
+      const list = getSavedLogins();
+      if (currentMode !== 'login' || (!list.length && !loadingName)) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      if (loadingName) {
+        box.innerHTML = `<div class="t"><i class="fa-solid fa-spinner fa-spin me-1"></i>${escapeHtml(loadingName)} 님으로 들어가는 중...</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="t"><i class="fa-solid fa-user-check me-1"></i>이 기기에 저장된 이름 · 누르면 바로 들어가요</div>
+        <div class="saved-login-list">${list.map(s => `
+          <span class="saved-login">
+            <button type="button" class="go" onclick="loginSaved('${escapeHtml(s.id)}')"><span class="badge badge-group-${escapeHtml(s.group)}">${escapeHtml(s.group)}</span>${escapeHtml(s.name)}</button>
+            <button type="button" class="rm" onclick="confirmForgetLogin('${escapeHtml(s.id)}')" title="이 기기에서 지우기" aria-label="${escapeHtml(s.name)} 이 기기에서 지우기">✕</button>
+          </span>`).join('')}</div>`;
+    }
+
+    async function confirmForgetLogin(id) {
+      const s = getSavedLogins().find(x => x.id === id);
+      if (!s) return;
+      if (await appConfirm(`'${s.name}'을(를) 이 기기에서 지울까요?\n(읽은 기록은 그대로예요. 다음에 이름과 비밀번호로 로그인하면 돼요)`, { okText: '지우기' })) forgetLogin(id);
+    }
+
+    function loginSaved(id) {
+      const s = getSavedLogins().find(x => x.id === id);
+      if (!s) return;
+      renderSavedLogins(s.name);
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            rememberLogin(res.user, res.rememberToken);
+            initUserSession(res.user, res.readChaptersMap, res.grantedPins || [], res.grantedPinDates || {});
+            renderSavedLogins();
+          } else {
+            // 비밀번호가 바뀌었거나 회원이 지워진 경우: 저장된 이름을 지우고 직접 로그인하도록
+            if (res && res.expired) forgetLogin(id); else renderSavedLogins();
+            document.getElementById('userName').value = s.name;
+            toast((res && res.message) || '다시 로그인해 주세요.', 'warning', 6000);
+          }
+        })
+        .withFailureHandler(() => {
+          renderSavedLogins();
+          toast('인터넷 연결이 불안정해 자동 로그인하지 못했어요. 이름을 눌러 다시 해 보세요.', 'error');
+        })
+        .loginWithSaved(s.id, s.token);
+    }
+
+    // 앱을 열 때: 마지막에 쓴 사람으로 자동 로그인
+    function tryAutoLogin() {
+      let id = null;
+      try { id = localStorage.getItem(AUTO_LOGIN_KEY); } catch (e) {}
+      if (id && getSavedLogins().some(x => x.id === id)) loginSaved(id);
+      else renderSavedLogins();
     }
 
     /* 1. 비밀번호 '0', '0000', '0923' 처리 보장 */
@@ -1658,6 +1795,7 @@
             setSubmitLoading(false);
             if (res.success) {
               toast('성공적으로 등록되었습니다!', 'success');
+              applyKeepLogin(res.user, res.rememberToken);
               initUserSession(res.user, res.readChaptersMap, []);
             } else {
               toast(res.message, 'warning');
@@ -1671,6 +1809,7 @@
           .withSuccessHandler(res => {
             setSubmitLoading(false);
             if (res.success) {
+              applyKeepLogin(res.user, res.rememberToken);
               initUserSession(res.user, res.readChaptersMap, res.grantedPins || [], res.grantedPinDates || {});
               if (res.mustChangePassword) {
                 loginPwForTempChange = pw;
@@ -1749,11 +1888,7 @@
         return;
       }
 
-      // 펼쳐둔 통계/핀 현황 영역을 초기(접힘) 상태로 되돌린다.
-      const statsWrapper = document.getElementById('readingStatsWrapper');
-      const statsChevron = document.getElementById('readingStatsChevron');
-      if (statsWrapper) statsWrapper.style.display = 'none';
-      if (statsChevron) { statsChevron.classList.remove('fa-chevron-up'); statsChevron.classList.add('fa-chevron-down'); }
+      // 펼쳐둔 핀 현황 영역을 초기(접힘) 상태로 되돌린다. (진도 카드는 항상 보인다)
 
       const pinWrapper = document.getElementById('pinDashboardWrapper');
       const pinChevron = document.getElementById('pinDashboardChevron');
@@ -1786,6 +1921,9 @@
         userGrantedPins = [];
         userPinDates = {};
         rangeMode = false; rangeStart = null;
+        // 로그아웃하면 자동 로그인만 멈춘다 (저장된 이름 버튼은 남겨 형제·엄마가 바꿔 쓰기 쉽게)
+        try { localStorage.removeItem(AUTO_LOGIN_KEY); } catch (e) {}
+        renderSavedLogins();
         document.getElementById('userMainSection').style.display = 'none';
         document.getElementById('adminMainSection').style.display = 'none';
         document.getElementById('authSection').style.display = 'block';
@@ -2642,7 +2780,6 @@
       const R = stats.round;
       const pre = R > 1 ? `${R}독 · ` : '';
 
-      document.getElementById('readingStatsLabel').innerText = R > 1 ? `${R}독 진도 (구약 / 신약 / 신구약)` : '구약 / 신약 / 신구약 통독 비율';
       document.getElementById('otTitle').innerText = `${pre}구약`;
       document.getElementById('ntTitle').innerText = `${pre}신약`;
       document.getElementById('totalTitle').innerText = `${pre}신구약`;
@@ -3688,6 +3825,8 @@
           done();
           if (res && res.success) {
             loginPwForTempChange = null;
+            // 이 기기에 저장돼 있었다면 새 열쇠로 바꿔 둔다 (다른 기기는 다시 로그인해야 함)
+            if (res.rememberToken && getSavedLogins().some(x => x.id === currentUser.id)) rememberLogin(currentUser, res.rememberToken);
             myPwModalObj.hide();
             toast('비밀번호를 바꿨어요! 다음부터 새 번호로 로그인해요 🔑', 'success', 4000);
           } else {
