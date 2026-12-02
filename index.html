@@ -454,8 +454,11 @@
     .read-dots { position: absolute; top: 3px; right: 4px; display: flex; gap: 2px; line-height: 1; }
     .read-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; display: block; }
     .read-star { position: absolute; top: 2px; right: 3px; font-size: .55rem; color: #FFD54F; font-weight: 800; line-height: 1; }
-    .chapter-btn-box.range-start { outline: 3px solid var(--awana-yellow); outline-offset: 1px; z-index: 2; }
     #chapterGrid.picking .chapter-btn-box { outline: 1px dashed #FFB703; outline-offset: -1px; }
+    /* 여러 장: 고른 시작 장 · 고른 구간 (점선보다 우선) */
+    #chapterGrid.picking .chapter-btn-box.range-start { outline: 3px solid var(--awana-yellow); outline-offset: 1px; z-index: 2; box-shadow: 0 0 0 4px rgba(255,183,3,.25); }
+    #chapterGrid.picking .chapter-btn-box.range-start::after { content: '시작'; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: var(--awana-yellow); color: var(--awana-blue); font-size: .5rem; font-weight: 800; border-radius: 99px; padding: 0 5px; line-height: 1.5; white-space: nowrap; }
+    #chapterGrid.picking .chapter-btn-box.in-range { outline: 3px solid var(--awana-yellow); outline-offset: -3px; box-shadow: inset 0 0 0 40px rgba(255,214,102,.45); }
     .range-btn { font-size: .75rem; }
     .range-btn.on { background: var(--awana-yellow); border-color: var(--awana-yellow); color: var(--awana-blue); }
     .range-msg { font-size: .74rem; font-weight: 700; color: #7a5300; margin: -2px 0 6px; }
@@ -2048,7 +2051,7 @@
         userReadMap = {};
         userGrantedPins = [];
         userPinDates = {};
-        rangeMode = false; rangeStart = null;
+        rangeMode = false; rangeStart = null; rangeEnd = null;
         // 로그아웃하면 자동 로그인만 멈춘다 (저장된 이름 버튼은 남겨 형제·엄마가 바꿔 쓰기 쉽게)
         try { localStorage.removeItem(AUTO_LOGIN_KEY); } catch (e) {}
         renderSavedLogins();
@@ -2360,7 +2363,8 @@
         const level = Math.min(c, 3);
 
         const box = document.createElement('div');
-        box.className = `chapter-btn-box ${past ? 'past-round' : ''} ${rangeMode && rangeStart === ch ? 'range-start' : ''}`;
+        const inRange = rangeMode && rangeEnd !== null && ch >= Math.min(rangeStart, rangeEnd) && ch <= Math.max(rangeStart, rangeEnd);
+        box.className = `chapter-btn-box ${past ? 'past-round' : ''} ${rangeMode && rangeStart === ch ? 'range-start' : ''} ${inRange ? 'in-range' : ''}`;
         if (c > 0) {
           const bg = past ? sh[0] : sh[level - 1];
           box.style.cssText = `background:${bg};border-color:${bg};color:${past || level === 1 ? sh[4] : '#fff'};`;
@@ -2404,27 +2408,29 @@
     }
 
     // ===== 여러 장 한번에: 시작 장 → 끝 장을 누르면 사이의 장을 한꺼번에 기록 =====
-    let rangeMode = false, rangeStart = null;
+    let rangeMode = false, rangeStart = null, rangeEnd = null;
     function toggleRangeMode() {
       rangeMode = !rangeMode;
-      rangeStart = null;
+      rangeStart = null; rangeEnd = null;
       renderChapters();
     }
 
     async function pickRangeChapter(ch, book) {
       if (rangeStart === null) { rangeStart = ch; renderChapters(); return; }
+      if (ch === rangeStart) { rangeStart = null; renderChapters(); return; }   // 같은 장을 다시 누르면 시작 취소
       const a = Math.min(rangeStart, ch), b = Math.max(rangeStart, ch);
+      rangeEnd = ch; renderChapters();   // 확인 창이 떠 있는 동안 고른 구간을 노랗게 보여 준다
       const R = currentRound(userReadMap);
       const todo = [];
       for (let i = a; i <= b; i++) if (readCount(userReadMap[`${book.name}_${i}`]) < R) todo.push(i);
       const skip = (b - a + 1) - todo.length;
       if (todo.length === 0) {
         toast(`${a}~${b}장은 이미 다 읽었어요!`, 'info');
-        rangeStart = null; renderChapters();
+        rangeStart = null; rangeEnd = null; renderChapters();
         return;
       }
       const msg = `${book.name} ${a}~${b}장\n${todo.length}장을 ${R === 1 ? '읽음으로' : `${R}독으로`} 기록할게요.` + (skip ? `\n(이미 읽은 ${skip}장은 그대로 둬요)` : '');
-      if (!(await appConfirm(msg, { okText: `📚 ${todo.length}장 기록` }))) { rangeStart = null; renderChapters(); return; }
+      if (!(await appConfirm(msg, { okText: `📚 ${todo.length}장 기록` }))) { rangeStart = null; rangeEnd = null; renderChapters(); return; }
 
       sfxReady();
       const prevStats = calculateStats(userReadMap);
@@ -2435,7 +2441,7 @@
         const d = readDates(userReadMap[key]); d.push(today);
         setReadDates(userReadMap, key, d);
       });
-      rangeMode = false; rangeStart = null;
+      rangeMode = false; rangeStart = null; rangeEnd = null;
       afterReadChange(book, R, wasBookDone, prevStats, true);
       toast(`띠링! ${todo.length}장을 기록했어요`, 'success', 2000);
     }
