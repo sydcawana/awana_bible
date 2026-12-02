@@ -73,6 +73,13 @@
   .shade-table th:first-child { width:64px; text-align:left; }
   .shade-table td.sw { height:22px; border-radius:6px; color:#fff; text-align:center; font-weight:800; }
 
+  .range-bar { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .range-btn { border:1.5px solid #DEE2E6; background:#fff; border-radius:999px; padding:6px 12px; font-weight:800; font-size:.78rem; color:#555; cursor:pointer; flex:none; }
+  .range-btn.on { background:var(--yellow); border-color:var(--yellow); color:var(--blue); }
+  .range-msg { font-size:.74rem; color:#7a5300; font-weight:700; }
+  .grid.picking .ch { outline:1px dashed #FFB703; outline-offset:-1px; }
+  .ch.pick { outline:3px solid var(--yellow) !important; outline-offset:1px !important; z-index:2; }
+
   /* 버튼 안 작은 표시 (오른쪽 위) */
   .ch .mk { position:absolute; top:3px; right:4px; display:flex; gap:2px; line-height:1; }
   .ch .mk i { width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.95; display:block; }
@@ -147,7 +154,7 @@
       <button class="on" data-m="dot">표시 · 점</button>
       <button data-m="star">표시 · 별</button>
       <button data-m="none">표시 없음</button>
-      <button data-m="badge">동그라미 숫자</button>
+      <button data-m="badge">숫자</button>
     </div>
     <div class="seg" id="roundSeg">
       <button class="on" data-r="1">통독 전 (1독 하는 중)</button>
@@ -160,6 +167,10 @@
     </div>
 
     <div class="prog" id="prog"></div>
+    <div class="range-bar">
+      <button id="rangeBtn" class="range-btn">📚 여러 장 한번에</button>
+      <span id="rangeMsg" class="range-msg"></span>
+    </div>
     <div class="grid styleA" id="grid"></div>
 
     <div class="legend styleA" id="legend"></div>
@@ -220,15 +231,17 @@
   const lastDate = BOOKS.map(b => Array.from({ length:b.chapters }, () => DATES[Math.floor(rnd() * DATES.length)]));
 
   // 분류별 3단계 색: 1번(지금 앱 색) → 2번 → 3번 이상
+  // 8개 분류가 어우러지도록 같은 밝기·채도 단계로 맞춘 색 (색상만 다르고 진하기 단계는 같다)
+  const tone = (h, s1, s2, s3) => [`hsl(${h},${s1}%,70%)`, `hsl(${h},${s2}%,49%)`, `hsl(${h},${s3}%,31%)`];
   const SHADES = {
-    '모세오경': ['#81C784', '#388E3C', '#1B5E20'],
-    '역사서':   ['#64B5F6', '#1E88E5', '#0D47A1'],
-    '시가서':   ['#FFD54F', '#FFA000', '#E65100'],
-    '예언서':   ['#BA68C8', '#8E24AA', '#4A148C'],
-    '복음서':   ['#FF8A65', '#F4511E', '#BF360C'],
-    '사도행전': ['#4DD0E1', '#00ACC1', '#006064'],
-    '서신서':   ['#9575CD', '#5E35B1', '#311B92'],
-    '계시록':   ['#F06292', '#D81B60', '#880E4F']
+    '모세오경': tone(140, 38, 38, 40),
+    '역사서':   tone(208, 52, 45, 48),
+    '시가서':   [`hsl(43,72%,66%)`, `hsl(36,62%,49%)`, `hsl(28,55%,33%)`],
+    '예언서':   tone(282, 32, 32, 36),
+    '복음서':   tone(16, 62, 52, 50),
+    '사도행전': tone(184, 42, 45, 50),
+    '서신서':   tone(250, 35, 35, 38),
+    '계시록':   tone(338, 50, 45, 45)
   };
   let style = 'C', bookIdx = 0, kid = 0, mark = 'dot';
   const $ = id => document.getElementById(id);
@@ -258,6 +271,11 @@
     $('chCard').className = 'card';
     grid.innerHTML = cs.map((c, i) => chHtml(c, i + 1, lastDate[bookIdx][i], b.cat)).join('');
     [...grid.children].forEach((el, i) => el.onclick = () => tap(i));
+    grid.classList.toggle('picking', rangeMode);
+    if (rangeMode && rangeStart !== null) grid.children[rangeStart].classList.add('pick');
+    $('rangeBtn').classList.toggle('on', rangeMode);
+    $('rangeBtn').textContent = rangeMode ? '✕ 그만하기' : '📚 여러 장 한번에';
+    $('rangeMsg').textContent = !rangeMode ? '' : rangeStart === null ? '처음 읽은 장을 누르세요' : `${rangeStart + 1}장부터 · 마지막 장을 누르세요`;
 
     // 진행: 1독, 2독(1독을 다 했을 때부터)
     const r1 = cs.filter(c => c >= 1).length, r2 = cs.filter(c => c >= 2).length, r3 = cs.filter(c => c >= 3).length;
@@ -289,8 +307,24 @@
   //  - 이번 회독에서 이미 읽은 장 → "또 읽었어요?" 확인
   let sheetIdx = -1;
   let round = 1;   // 통독 전 = 1독 차례, 통독 후 = 2독 차례
+  let rangeMode = false, rangeStart = null, rangePending = null;
   function tap(i) {
     const cs = counts[bookIdx];
+    if (rangeMode) {
+      if (rangeStart === null) { rangeStart = i; render(); return; }
+      const a = Math.min(rangeStart, i), b = Math.max(rangeStart, i);
+      const todo = [];
+      for (let j = a; j <= b; j++) if (cs[j] < round) todo.push(j);
+      const skip = (b - a + 1) - todo.length;
+      if (!todo.length) { toast('이 구간은 이미 다 읽었어요'); rangeStart = null; render(); return; }
+      rangePending = todo;
+      $('sheetTitle').textContent = `${BOOKS[bookIdx].name} ${a + 1}~${b + 1}장 📚`;
+      $('sheetText').innerHTML = `<strong>${todo.length}장</strong>을 ${round === 1 ? '읽음으로' : `${round}독으로`} 기록할게요.` + (skip ? `<br><span style="color:#6c757d;font-size:.76rem;">(이미 읽은 ${skip}장은 그대로 둬요)</span>` : '');
+      $('sheetMain').innerHTML = `${todo.length}장 기록하기 ✨`;
+      $('sheetUndo').style.display = 'none';
+      $('sheetBg').classList.add('on');
+      return;
+    }
     if (cs[i] < round) {
       cs[i]++; lastDate[bookIdx][i] = '오늘'; render();
       toast(cs[i] === 1 ? '띠링! 읽었어요' : `띠링! ${cs[i]}독 기록 완료`);
@@ -306,11 +340,22 @@
     $('sheetUndo').innerHTML = `잘못 눌렀어요 · 마지막 기록 지우기<span class="tag">실제 앱에서는 오늘 누른 기록일 때만 나와요</span>`;
     $('sheetBg').classList.add('on');
   }
-  $('sheetMain').onclick = () => { const cs = counts[bookIdx]; cs[sheetIdx]++; lastDate[bookIdx][sheetIdx] = '오늘'; closeSheet(); render(); toast(`${cs[sheetIdx]}번째로 기록했어요!`); };
+  $('rangeBtn').onclick = () => { rangeMode = !rangeMode; rangeStart = null; render(); };
+  $('sheetMain').onclick = () => {
+    if (rangePending) {
+      const cs = counts[bookIdx], n = rangePending.length;
+      rangePending.forEach(j => { cs[j]++; lastDate[bookIdx][j] = '오늘'; });
+      rangePending = null; rangeMode = false; rangeStart = null;
+      closeSheet(); render(); toast(`띠링! ${n}장을 기록했어요`); return;
+    }
+    const cs = counts[bookIdx]; cs[sheetIdx]++; lastDate[bookIdx][sheetIdx] = '오늘'; closeSheet(); render(); toast(`${cs[sheetIdx]}번째로 기록했어요!`); };
   $('sheetUndo').onclick = () => { counts[bookIdx][sheetIdx]--; closeSheet(); render(); toast('마지막 기록을 지웠어요'); };
   $('sheetClose').onclick = closeSheet;
   $('sheetBg').onclick = e => { if (e.target === $('sheetBg')) closeSheet(); };
-  function closeSheet() { $('sheetBg').classList.remove('on'); }
+  function closeSheet() {
+    $('sheetBg').classList.remove('on'); $('sheetUndo').style.display = '';
+    if (rangePending) { rangePending = null; rangeStart = null; render(); }
+  }
 
   // ===== 핀 =====
   const CAT_COLOR = { '모세오경':'#81C784','역사서':'#64B5F6','시가서':'#FFD54F','예언서':'#BA68C8','복음서':'#FF8A65','사도행전':'#4DD0E1','서신서':'#9575CD','계시록':'#F06292','구약':'#00A896','신약':'#E66767','통독':'#1D3557' };
@@ -338,7 +383,7 @@
     $('pins').innerHTML = k.challenge.map(p => {
       const pct = Math.round(p.read / p.total * 100);
       return `<div class="pin ${p.ready ? 'ready' : ''}">${p.round ? `<span class="round-tag">${p.round}독</span>` : ''}
-        <div class="medal" style="${p.ready ? '' : `background:${CAT_COLOR[p.pin]};opacity:.35`}">${ICON[p.pin] || '🏅'}</div>
+        <div class="medal" style="${p.ready ? '' : `background:${SHADES[p.pin] ? SHADES[p.pin][0] : CAT_COLOR[p.pin]};opacity:.35`}">${ICON[p.pin] || '🏅'}</div>
         ${p.pin}${p.round ? ` ${p.round}독` : ''}
         <span class="sm">${p.ready ? '선생님께 받을 차례! 🎉' : `${p.read}/${p.total}장 · ${pct}%`}</span>
         ${p.ready ? '' : `<div class="pbar"><i style="width:${pct}%"></i></div>`}</div>`;
@@ -349,7 +394,7 @@
     $('shelf').innerHTML = k.shelf.map(s => {
       total += s.pins.length;
       return `<div class="shelf-row-title">${s.round}독 · ${s.year}</div><div class="shelf-row">` +
-        s.pins.map(([p, d]) => `<div class="medal-s"><div class="m" style="background:${CAT_COLOR[p]}">${ICON[p] || '🏅'}${s.round >= 2 ? `<b>${s.round}</b>` : ''}</div>${p}<span class="dt">${d}</span></div>`).join('') +
+        s.pins.map(([p, d]) => `<div class="medal-s"><div class="m" style="background:${SHADES[p] ? SHADES[p][0] : CAT_COLOR[p]}">${ICON[p] || '🏅'}${s.round >= 2 ? `<b>${s.round}</b>` : ''}</div>${p}<span class="dt">${d}</span></div>`).join('') +
         `</div>`;
     }).join('');
     $('shelfCount').textContent = `${total}개`;
