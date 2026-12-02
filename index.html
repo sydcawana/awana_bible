@@ -352,6 +352,59 @@
     #statsModal .category-header span:last-child { color: #6B7785 !important; font-weight: 600; }
     #statsModal .text-ot, #statsModal .text-nt { font-size: .78rem !important; }
 
+    /* ===== 관리자 모드 (V12.2): 아이 화면과 같은 글씨·버튼 ===== */
+    #adminMainSection .admin-title { font-size: 1.05rem; color: #1F2A37; }
+    #adminMainSection .admin-title i { color: var(--awana-blue); }
+    .admin-nav-pill { gap: 6px !important; background: #F4F6F9; border-radius: 12px; padding: 4px; }
+    .admin-nav-pill .nav-link { font-size: .86rem !important; font-weight: 700; padding: 9px 2px !important; border: 0 !important; border-radius: 9px; color: #6B7785; background: transparent; }
+    .admin-nav-pill .nav-link i { font-size: .8rem; }
+    .admin-nav-pill .nav-link.active { background: #fff !important; color: var(--awana-blue) !important; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .admin-filter-btn { font-size: .78rem; border-color: #E3E8EE; border-radius: 9px; }
+    .admin-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .admin-search { flex: 1; position: relative; }
+    .admin-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #ADB5BD; font-size: .8rem; }
+    .admin-search input { width: 100%; height: 36px; border: 1px solid #E3E8EE; border-radius: 10px; padding: 0 10px 0 32px; font-size: .85rem; background: #F6F8FA; }
+    .admin-search input:focus { outline: none; border-color: #9FB3C8; background: #fff; }
+    .admin-sort { height: 36px; border: 1px solid #E3E8EE; border-radius: 10px; font-size: .8rem; padding: 0 6px; background: #F6F8FA; color: #1F2A37; flex: none; }
+    .admin-soft-btn { background: #F4F6F9; border: 1px solid #E3E8EE; color: var(--awana-blue); font-weight: 700; font-size: .78rem; border-radius: 9px; }
+    .admin-help-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .admin-help-lead { font-size: .82rem; color: #1F2A37; }
+    .admin-help-btn { border: 0; background: none; color: #6B7785; font-size: .76rem; font-weight: 700; padding: 4px 0; }
+    .admin-help { display: none; background: #FFF8E1; border-radius: 10px; padding: 8px 10px; font-size: .74rem; line-height: 1.6; color: #5a4a1a; margin-bottom: 8px; word-break: keep-all; }
+    .admin-help.open { display: block; }
+    .admin-ozzm { font-size: .72rem; color: #6B7785; margin-bottom: 8px; }
+    .admin-save-bar { position: sticky; bottom: 0; background: linear-gradient(rgba(255,255,255,0), #fff 30%); padding: 14px 0 6px; margin-top: 4px; z-index: 5; }
+    .admin-save-bar .btn { border-radius: 12px; box-shadow: 0 4px 12px rgba(255,183,3,.35); }
+    .admin-save-bar .btn:disabled { box-shadow: none; opacity: .5; }
+
+    /* 회원 카드: 기본은 한 줄, 누르면 펼쳐짐 */
+    .admin-user-card { border: 1px solid #EEF1F4; border-radius: 12px; margin-bottom: 8px; box-shadow: none; }
+    .admin-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; }
+    .admin-row .nm { font-size: .92rem; font-weight: 800; color: #1F2A37; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-row .grp { font-size: .6rem; flex: none; }
+    .admin-row .mid { flex: 1; min-width: 0; }
+    .admin-row .bar { height: 5px; background: #EEF1F4; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .admin-row .bar i { display: block; height: 100%; background: var(--awana-blue); border-radius: 99px; }
+    .admin-row .meta { font-size: .68rem; color: #8A94A0; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-row .pend { flex: none; background: #FFB703; color: var(--awana-blue); font-size: .66rem; font-weight: 800; border-radius: 99px; padding: 2px 7px; }
+    .admin-row .chev { flex: none; color: #ADB5BD; font-size: .75rem; transition: transform .15s; }
+    .admin-user-card.open .admin-row .chev { transform: rotate(180deg); }
+    .admin-detail { display: none; padding: 0 12px 12px; border-top: 1px solid #F4F6F9; }
+    .admin-user-card.open .admin-detail { display: block; }
+    .admin-actions { display: flex; gap: 6px; margin: 10px 0; position: relative; }
+    .admin-actions .btn { height: 32px; font-size: .76rem; font-weight: 700; border-radius: 9px; background: #F4F6F9; border: 1px solid #E3E8EE; color: var(--awana-blue); display: inline-flex; align-items: center; }
+    .admin-more-menu { display: none; position: absolute; right: 0; top: 36px; background: #fff; border: 1px solid #E3E8EE; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.12); z-index: 10; overflow: hidden; min-width: 150px; }
+    .admin-more-menu.open { display: block; }
+    .admin-more-menu button { display: block; width: 100%; text-align: left; border: 0; background: #fff; padding: 10px 14px; font-size: .82rem; font-weight: 600; color: #1F2A37; }
+    .admin-more-menu button:hover { background: #F6F8FA; }
+    .admin-more-menu button.danger { color: #D9534F; border-top: 1px solid #F1F3F5; }
+    #pendingPinsContainer .card { border: 1px solid #F4E3B0 !important; border-radius: 12px; box-shadow: none !important; margin-bottom: 8px !important; }
+    #pendingPinsContainer .card-body { padding: 10px 12px !important; }
+    #pendingPinsContainer h6 { font-size: .92rem; color: #1F2A37; }
+    #pendingPinsContainer .form-check-inline { border-radius: 9px !important; border-color: #F4E3B0 !important; background: #FFFBEF !important; padding: 8px 10px !important; }
+    .admin-pins-label { font-size: .7rem; font-weight: 700; color: #8A94A0; margin-bottom: 4px; }
+    .admin-pin-chip { font-size: .7rem; border-radius: 8px; padding: 4px 5px; }
+
     /* 로그인 상태 유지 · 저장된 이름 */
     .keep-login { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: .82rem; color: #333; cursor: pointer; }
     .keep-login input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--awana-blue); }
@@ -995,11 +1048,11 @@
     <div id="adminMainSection" style="display:none;">
       <div class="card card-custom p-3 mb-3">
         <div class="d-flex justify-content-between align-items-center mb-2 flex-nowrap">
-          <h5 class="fw-bold mb-0 text-truncate" style="font-size:1rem;"><i class="fa-solid fa-user-shield text-danger me-1"></i>관리자 모드</h5>
+          <h5 class="fw-bold mb-0 text-truncate admin-title"><i class="fa-solid fa-user-shield me-1"></i>관리자 모드</h5>
           <div class="d-flex gap-1 flex-shrink-0">
-            <button class="btn btn-outline-primary btn-sm" id="adminRefreshBtn" onclick="refreshAdminData()" title="새로고침"><i class="fa-solid fa-rotate"></i></button>
-            <button class="btn btn-outline-secondary btn-sm" onclick="openAdminPasswordModal()" title="비번 변경"><i class="fa-solid fa-key"></i></button>
-            <button class="btn btn-outline-danger btn-sm" onclick="confirmLogout()" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></button>
+            <button class="btn profile-btn profile-icon" id="adminRefreshBtn" onclick="refreshAdminData()" title="새로고침"><i class="fa-solid fa-rotate"></i></button>
+            <button class="btn profile-btn profile-icon" onclick="openAdminPasswordModal()" title="관리자 비밀번호 바꾸기"><i class="fa-solid fa-key"></i></button>
+            <button class="btn btn-outline-danger profile-btn profile-icon" onclick="confirmLogout()" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></button>
           </div>
         </div>
 
@@ -1020,6 +1073,18 @@
 
         <!-- 관리자 탭 1: 사용자 목록 -->
         <div id="adminViewUsers">
+          <div class="admin-search-row">
+            <div class="admin-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="adminUserSearch" placeholder="이름 찾기" autocomplete="off" oninput="adminUserSearch = this.value.trim(); renderAdminCards()">
+            </div>
+            <select id="adminUserSort" class="admin-sort" onchange="adminUserSort = this.value; renderAdminCards()" aria-label="정렬">
+              <option value="group">소속순</option>
+              <option value="name">이름순</option>
+              <option value="progress">진도순</option>
+              <option value="recent">최근 읽은 순</option>
+            </select>
+          </div>
           <div class="mb-3">
             <div class="admin-filter-group" id="userFilterButtons">
               <button type="button" class="admin-filter-btn active" onclick="setAdminUserFilter('ALL')">전체</button>
@@ -1034,24 +1099,26 @@
 
         <!-- 관리자 탭 2: 지급 전 핀 현황 -->
         <div id="adminViewPendingPins" style="display:none;">
-          <div class="alert alert-warning py-2 px-3 small mb-3">
-            <div class="mb-2"><i class="fa-solid fa-circle-info me-1"></i>성경을 완독하여 <strong>핀을 받을 대상자</strong> 목록입니다.</div>
-            <div class="mb-2" style="word-break:keep-all;">
-              • <strong>앞으로 받을 핀</strong>은 체크하지 말고 <strong>어쩜조아에서 시상</strong>하세요. 시상하면 여기도 자동으로 지급완료됩니다.<br>
-              • <strong>이미 예전에 받은 핀</strong>만 여기서 체크하고 업데이트를 누르세요. 어쩜조아 시상 대기에서 빠집니다. (어쩜조아 시상 기록에는 남지 않습니다)<br>
-              • <strong>2독 핀</strong>(구약 2독·신약 2독·신구약 2독 등)은 어쩜조아에 없으니 <strong>여기서 체크하고 업데이트</strong>하세요. 통독(신구약) 핀은 한 해에 한 번만 대기에 나타납니다.
-            </div>
-            <div id="ozzmStatusLine" class="mb-2" style="display:none; font-size:0.78rem;"></div>
-            <div class="d-flex gap-1">
-              <button type="button" class="btn btn-sm btn-outline-dark" id="pendingSelectAllBtn" onclick="toggleSelectAllPendingPins()"><i class="fa-solid fa-check-double me-1"></i>전체 선택</button>
-            </div>
+          <div class="admin-help-row">
+            <div class="admin-help-lead">다 읽어서 <strong>핀을 받을 차례</strong>인 사람</div>
+            <button type="button" class="admin-help-btn" onclick="document.getElementById('pendingHelp').classList.toggle('open')"><i class="fa-solid fa-circle-info me-1"></i>도움말</button>
+          </div>
+          <div class="admin-help" id="pendingHelp">
+            • <strong>앞으로 받을 핀</strong>은 체크하지 말고 <strong>어쩜조아에서 시상</strong>하세요. 시상하면 여기도 자동으로 지급완료됩니다.<br>
+            • <strong>이미 예전에 받은 핀</strong>만 여기서 체크하고 저장하세요. 어쩜조아 시상 대기에서 빠집니다. (어쩜조아 시상 기록에는 남지 않습니다)<br>
+            • <strong>2독 핀</strong>(구약 2독·신약 2독·신구약 2독 등)은 어쩜조아에 없으니 <strong>여기서 체크하고 저장</strong>하세요. 통독(신구약) 핀은 한 해에 한 번만 대기에 나타납니다.
+          </div>
+          <div id="ozzmStatusLine" class="admin-ozzm" style="display:none;"></div>
+          <div class="d-flex gap-1 mb-2">
+            <button type="button" class="btn btn-sm admin-soft-btn" id="pendingSelectAllBtn" onclick="toggleSelectAllPendingPins()"><i class="fa-solid fa-check-double me-1"></i>전체 선택</button>
           </div>
 
           <div id="pendingPinsContainer"></div>
 
-          <div class="text-center pt-2 border-top">
-            <button type="button" id="savePendingPinsBtn" class="btn btn-warning w-100 fw-bold py-2" onclick="saveAndBatchUpdatePins()">
-              <i class="fa-solid fa-check me-1"></i>핀 지급 상태 업데이트
+          <!-- 아래에 고정된 저장 버튼: 체크한 개수가 보인다 -->
+          <div class="admin-save-bar">
+            <button type="button" id="savePendingPinsBtn" class="btn btn-warning w-100 fw-bold py-2" onclick="saveAndBatchUpdatePins()" disabled>
+              <i class="fa-solid fa-check me-1"></i>체크한 핀을 지급완료로 저장
             </button>
           </div>
         </div>
@@ -3314,18 +3381,55 @@
         .adminResetUserPassword(adminSessionToken, userId, pwStr);
     }
 
+    // 회원 현황: 이름 찾기 · 정렬 · 펼친 카드 기억
+    let adminUserSearch = '';
+    let adminUserSort = 'group';
+    const adminOpenCards = new Set();
+
+    function lastReadOf(readMap) {
+      let last = '';
+      forEachReadDate(readMap, d => { if (d !== PAST_READ_DATE && d > last) last = d; });
+      return last;
+    }
+
+    function toggleAdminCard(userId) {
+      if (adminOpenCards.has(userId)) adminOpenCards.delete(userId); else adminOpenCards.add(userId);
+      const card = document.querySelector(`.admin-user-card[data-uid="${CSS.escape(userId)}"]`);
+      if (card) card.classList.toggle('open', adminOpenCards.has(userId));
+    }
+
+    function toggleAdminMore(ev, userId) {
+      ev.stopPropagation();
+      const menu = document.getElementById(`more_${userId}`);
+      const willOpen = menu && !menu.classList.contains('open');
+      document.querySelectorAll('.admin-more-menu.open').forEach(m => m.classList.remove('open'));
+      if (menu && willOpen) menu.classList.add('open');
+    }
+    document.addEventListener('click', () => document.querySelectorAll('.admin-more-menu.open').forEach(m => m.classList.remove('open')));
+
     function renderAdminCards() {
       const container = document.getElementById('adminUserCardsContainer');
       container.innerHTML = '';
 
       updatePendingPinsBadge();
 
-      const sortedUsers = sortUsersByGroup(adminUsersData);
+      // 찾기 → 정렬
+      const q = (adminUserSearch || '').trim();
+      let list = adminUsersData
+        .filter(u => adminUserFilterValue === 'ALL' || u.group === adminUserFilterValue)
+        .filter(u => !q || String(u.name).includes(q))
+        .map(u => ({ u, stats: calculateStats(u.readChaptersMap || {}), last: lastReadOf(u.readChaptersMap) }));
+      if (adminUserSort === 'name') list.sort((a, b) => a.u.name.localeCompare(b.u.name, 'ko'));
+      else if (adminUserSort === 'progress') list.sort((a, b) => (b.stats.round - a.stats.round) || (b.stats.totalRead - a.stats.totalRead));
+      else if (adminUserSort === 'recent') list.sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+      else { const order = sortUsersByGroup(list.map(x => x.u)); list.sort((a, b) => order.indexOf(a.u) - order.indexOf(b.u)); }
 
-      sortedUsers.forEach(user => {
-        if (adminUserFilterValue !== 'ALL' && user.group !== adminUserFilterValue) return;
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center text-muted small py-4">${q ? `'${escapeHtml(q)}' 이름을 찾지 못했어요.` : '회원이 없어요.'}</div>`;
+        return;
+      }
 
-        const stats = calculateStats(user.readChaptersMap || {});
+      list.forEach(({ u: user, stats, last }) => {
         const card = document.createElement('div');
         card.className = 'admin-user-card';
 
@@ -3370,36 +3474,31 @@
 
         const safeGroup = escapeHtml(user.group);
         const safeId = escapeHtml(user.id);
+        const pendingN = pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates).length;
+        card.dataset.uid = user.id;
+        if (adminOpenCards.has(user.id)) card.classList.add('open');
         card.innerHTML = `
-          <div class="admin-user-card-top">
-            <div class="d-flex align-items-center gap-2">
-              <span class="badge badge-group-${safeGroup}">${safeGroup}</span>
-              <span class="admin-user-name">${escapeHtml(user.name)}</span>
+          <div class="admin-row" onclick="toggleAdminCard('${safeId}')">
+            <span class="badge badge-group-${safeGroup} grp">${safeGroup}</span>
+            <div class="mid">
+              <div class="nm">${escapeHtml(user.name)}</div>
+              <div class="bar"><i style="width:${stats.totalPercent}%"></i></div>
+              <div class="meta">${stats.round > 1 ? `${stats.round}독 ` : ''}${stats.totalRead}/${stats.totalChapters}장 (${stats.totalPercent}%) · 마지막 ${last ? getShortDateStr(last) : '-'}</div>
             </div>
-
-            <div class="admin-user-stat-row">
-              <div class="text-primary" style="font-size:0.78rem; font-weight:bold;">
-                ${stats.round > 1 ? `${stats.round}독 ` : ''}${stats.totalRead}/${stats.totalChapters}장
-                <span class="text-muted" style="font-size:0.7rem;">(${stats.totalPercent}%)</span>
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-info btn-stat-large" onclick="openAdminUserStats('${safeId}')" title="통계 보기">
-                  <i class="fa-solid fa-chart-pie me-1"></i>통계
-                </button>
-                <button class="btn btn-outline-success btn-del-small" onclick="openPastRecordEditor('${safeId}')" title="앱 사용 전에 읽은 장 입력">
-                  <i class="fa-solid fa-book-bookmark me-1"></i>지난 기록
-                </button>
-                <button class="btn btn-outline-warning btn-del-small" onclick="resetUserPasswordPrompt('${safeId}')" title="비밀번호 재설정">
-                  <i class="fa-solid fa-key me-1"></i>비번 재설정
-                </button>
-                <button class="btn btn-outline-danger btn-del-small" onclick="deleteUserConfirm('${safeId}')" title="사용자 삭제">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </div>
-            </div>
+            ${pendingN ? `<span class="pend" title="받을 차례인 핀">🎁 ${pendingN}</span>` : ''}
+            <i class="fa-solid fa-chevron-down chev"></i>
           </div>
-          <div class="admin-user-card-bottom">
-            <div class="text-muted mb-1 small fw-bold" style="font-size:0.7rem;"><i class="fa-solid fa-award me-1"></i>성경 통독핀 현황</div>
+          <div class="admin-detail">
+            <div class="admin-actions">
+              <button class="btn" onclick="openAdminUserStats('${safeId}')"><i class="fa-solid fa-chart-pie me-1"></i>통계</button>
+              <button class="btn" onclick="openPastRecordEditor('${safeId}')" title="앱 사용 전에 읽은 장 입력"><i class="fa-solid fa-book-bookmark me-1"></i>지난 기록</button>
+              <button class="btn ms-auto" onclick="toggleAdminMore(event, '${safeId}')" title="더 보기" aria-label="더 보기"><i class="fa-solid fa-ellipsis"></i></button>
+              <div class="admin-more-menu" id="more_${safeId}">
+                <button type="button" onclick="resetUserPasswordPrompt('${safeId}')"><i class="fa-solid fa-key me-2"></i>비밀번호 재설정</button>
+                <button type="button" class="danger" onclick="deleteUserConfirm('${safeId}')"><i class="fa-solid fa-trash-can me-2"></i>회원 삭제</button>
+              </div>
+            </div>
+            <div class="admin-pins-label"><i class="fa-solid fa-award me-1"></i>성경 통독핀 (지급 취소는 초록 칸의 체크를 끄기)</div>
             ${pinsGridHtml}
           </div>
         `;
@@ -3469,6 +3568,16 @@
           </div>
         `;
       }
+      updatePendingSaveCount();
+    }
+
+    // 아래 고정 저장 버튼: 체크한 개수를 보여 주고, 하나도 없으면 누를 수 없게
+    function updatePendingSaveCount() {
+      const btn = document.getElementById('savePendingPinsBtn');
+      if (!btn) return;
+      const n = document.querySelectorAll('#pendingPinsContainer input[type="checkbox"]:checked').length;
+      btn.disabled = n === 0;
+      btn.innerHTML = n ? `<i class="fa-solid fa-check me-1"></i>체크한 핀 ${n}개 지급완료로 저장` : '<i class="fa-solid fa-check me-1"></i>지급완료로 저장할 핀을 체크하세요';
     }
 
     function toggleSelectAllPendingPins() {
@@ -3490,10 +3599,12 @@
           ? '<i class="fa-solid fa-xmark me-1"></i>전체 해제'
           : '<i class="fa-solid fa-check-double me-1"></i>전체 선택';
       }
+      updatePendingSaveCount();
     }
 
     function togglePendingPinCheck(userId, pin, isChecked) {
       toggleAdminPin(userId, pin, isChecked);
+      updatePendingSaveCount();
     }
 
     function init15WeeksSelector() {
@@ -4046,7 +4157,7 @@
 
       google.script.run
         .withSuccessHandler(res => {
-          if (pendBtn) { pendBtn.disabled = false; pendBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i>핀 지급 상태 업데이트'; }
+          updatePendingSaveCount();
 
           if (res.success) {
             adminUsersData = sortUsersByGroup(res.users || []); renderOzzmStatus(res.ozzmStatus);
@@ -4058,7 +4169,7 @@
           }
         })
         .withFailureHandler(err => {
-          if (pendBtn) { pendBtn.disabled = false; pendBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i>핀 지급 상태 업데이트'; }
+          updatePendingSaveCount();
           handleAdminServerError(err, '네트워크 오류로 저장하지 못했습니다. 인터넷 연결을 확인 후 다시 시도해주세요.');
         })
         // 핀 정보만 보낸다. (읽은 기록 등 큰 데이터는 보낼 필요가 없음)
