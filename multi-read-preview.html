@@ -122,6 +122,8 @@
   .shelf-count { font-size:.75rem; color:var(--muted); }
   .shelf { margin-top:10px; background:linear-gradient(#FBF7EE,#F5EEDC); border-radius:14px; padding:10px; }
   .shelf-row-title { font-size:.72rem; font-weight:800; color:#8a6a2a; margin:2px 2px 6px; }
+  .finish-card { background:#fff; border:1.5px solid #E3D3AE; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:.82rem; color:#5b4a2a; }
+  .finish-card span { display:block; font-size:.68rem; color:#9a8660; margin-top:2px; }
   .shelf-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding-bottom:8px; margin-bottom:8px; border-bottom:4px solid #E3D3AE; }
   .shelf-row:last-child { margin-bottom:0; }
   .medal-s { text-align:center; font-size:.62rem; font-weight:800; color:#5b4a2a; }
@@ -262,7 +264,7 @@
       else if (mark === 'dot') mk = c >= 4 ? `<span class="mk g">★${c}</span>` : `<span class="mk">${'<i></i>'.repeat(c)}</span>`;
       else if (mark === 'star') mk = c >= 4 ? `<span class="mk s">★${c}</span>` : `<span class="mk s">${'★'.repeat(c - 1)}</span>`;
     }
-    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]}"><span class="n">${n}</span><span class="d">${c ? d : ''}</span>${mk}</div>`;
+    return `<div class="ch ${cls}" style="--cat:${k[0]};--k2:${k[1]};--k3:${k[2]}"><span class="n">${n}</span><span class="d">${c && !(c < round) ? d : ''}</span>${mk}</div>`;
   }
 
   function render() {
@@ -373,7 +375,7 @@
     { // 2독 중
       challenge: [ { pin:'구약', round:2, read:312, total:929 }, { pin:'신약', round:2, read:260, total:260, ready:true }, { pin:'통독', round:2, read:572, total:1189 } ],
       shelf: [
-        { round:1, year:2026, pins:[['모세오경','3/8'],['역사서','5/17'],['시가서','6/21'],['예언서','8/30'],['복음서','9/13'],['사도행전','9/27'],['서신서','10/18'],['계시록','10/25'],['구약','8/30'],['신약','10/25'],['통독','10/25']] }
+        { round:1, year:2026, start:'2026.3.1', finish:'2026.10.25', days:239, pins:[['모세오경','3/8'],['역사서','5/17'],['시가서','6/21'],['예언서','8/30'],['복음서','9/13'],['사도행전','9/27'],['서신서','10/18'],['계시록','10/25'],['구약','8/30'],['신약','10/25'],['통독','10/25']] }
       ],
       hint:'2독부터는 <strong>구약 · 신약 · 통독</strong> 핀만 받아요. 1독 때 받은 11개 핀은 보관함 "1독" 칸에 모여 있어요.'
     }
@@ -394,7 +396,8 @@
     let total = 0;
     $('shelf').innerHTML = k.shelf.map(s => {
       total += s.pins.length;
-      return `<div class="shelf-row-title">${s.round}독 · ${s.year}</div><div class="shelf-row">` +
+      const done = s.finish ? `<div class="finish-card">🎉 <strong>${s.round}독 완주</strong> · ${s.finish}<span>${s.start} 시작 · ${s.days}일 걸렸어요 · 1,189장</span></div>` : '';
+      return `<div class="shelf-row-title">${s.round}독 · ${s.year}</div>${done}<div class="shelf-row">` +
         s.pins.map(([p, d]) => `<div class="medal-s"><div class="m" style="background:${SHADES[p] ? SHADES[p][0] : CAT_COLOR[p]}">${ICON[p] || '🏅'}${s.round >= 2 ? `<b>${s.round}</b>` : ''}</div>${p}<span class="dt">${d}</span></div>`).join('') +
         `</div>`;
     }).join('');
