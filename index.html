@@ -363,6 +363,15 @@
     .saved-login .go { border: 0; background: none; padding: 8px 4px 8px 12px; font-weight: 800; font-size: .9rem; color: #1F2A37; }
     .saved-login .go .badge { font-size: .6rem; margin-right: 4px; vertical-align: 2px; }
     .saved-login .rm { border: 0; background: none; padding: 8px 10px 8px 6px; color: #ADB5BD; font-size: .8rem; }
+    /* 간단한 화면: 이름 버튼만 크게 */
+    .saved-logins.compact { background: none; padding: 6px 0 2px; margin: 0; text-align: center; }
+    .saved-logins.compact .who-title { font-size: 1.1rem; font-weight: 800; color: #1F2A37; margin: 4px 0 14px; }
+    .saved-logins.compact .saved-login-list { flex-direction: column; align-items: stretch; gap: 10px; }
+    .saved-logins.compact .saved-login { border-radius: 14px; border-color: #E3E8EE; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
+    .saved-logins.compact .saved-login .go { flex: 1; text-align: left; padding: 14px 8px 14px 16px; font-size: 1.05rem; }
+    .saved-logins.compact .saved-login .go .badge { font-size: .7rem; margin-right: 8px; }
+    .saved-logins.compact .saved-login .rm { padding: 14px 16px; }
+    .who-more { border: 0; background: none; color: #6B7785; font-size: .8rem; font-weight: 600; margin-top: 16px; text-decoration: underline; text-underline-offset: 3px; }
 
     #testamentTab .nav-link:not(.active) { color: #8A94A0; }
     #bookProgressText { background: #EEF1F4 !important; color: var(--awana-blue); font-weight: 700; border-radius: 8px; }
@@ -376,6 +385,11 @@
     .stat-mini .sub-ratio { font-size: .68rem; color: #8A94A0; font-weight: 600; }
     .stat-mini-bar { height: 5px; background: #E3E8EE; border-radius: 99px; overflow: hidden; margin: 6px 4px 0; }
     .stat-mini-bar i { display: block; height: 100%; border-radius: 99px; transition: width .3s; }
+    .stat-pin { margin-top: 6px; font-size: .66rem; font-weight: 800; }
+    .stat-pin span { display: inline-block; border-radius: 99px; padding: 2px 8px; }
+    .stat-pin .got { background: #FFF4D1; color: #7a5300; }
+    .stat-pin .ready { background: #FFB703; color: var(--awana-blue); }
+    .stat-pin .wait { background: #EEF1F4; color: #8A94A0; }
     .stat-ot { color: #14A38B !important; } .stat-ot-bg { background: #14A38B; }
     .stat-nt { color: #E2667A !important; } .stat-nt-bg { background: #E2667A; }
     .stat-all { color: var(--awana-blue) !important; } .stat-all-bg { background: var(--awana-blue); }
@@ -887,18 +901,21 @@
               <h5 class="stat-ot" id="otPercent">0%</h5>
               <div class="sub-ratio" id="otRatio">0 / 929장</div>
               <div class="stat-mini-bar"><i class="stat-ot-bg" id="otBar" style="width:0%"></i></div>
+              <div class="stat-pin" id="otPinState"></div>
             </div>
             <div class="stat-mini">
               <div class="progress-title" id="ntTitle">신약</div>
               <h5 class="stat-nt" id="ntPercent">0%</h5>
               <div class="sub-ratio" id="ntRatio">0 / 260장</div>
               <div class="stat-mini-bar"><i class="stat-nt-bg" id="ntBar" style="width:0%"></i></div>
+              <div class="stat-pin" id="ntPinState"></div>
             </div>
             <div class="stat-mini">
               <div class="progress-title" id="totalTitle">신구약</div>
               <h5 class="stat-all" id="totalPercent">0%</h5>
               <div class="sub-ratio" id="totalRatio">0 / 1189장</div>
               <div class="stat-mini-bar"><i class="stat-all-bg" id="totalProgressBar" style="width:0%"></i></div>
+              <div class="stat-pin" id="totalPinState"></div>
             </div>
           </div>
         </div>
@@ -1689,22 +1706,39 @@
       else if (user) forgetLogin(user.id);
     }
 
+    // 저장된 이름이 있으면 입력칸·탭을 숨기고 이름 버튼만 크게 보여 준다 (간단한 화면).
+    // '다른 이름으로 로그인 · 신규 등록 · 관리자'를 누르면 원래 화면이 열린다.
+    let authFullOpen = false;
+    function setAuthFullVisible(show) {
+      document.getElementById('authTab').style.display = show ? '' : 'none';
+      document.getElementById('authForm').style.display = show ? '' : 'none';
+    }
+    function openFullAuth() { authFullOpen = true; renderSavedLogins(); setTimeout(() => document.getElementById('userName').focus(), 50); }
+
     function renderSavedLogins(loadingName) {
       const box = document.getElementById('savedLoginsBox');
       if (!box) return;
       const list = getSavedLogins();
-      if (currentMode !== 'login' || (!list.length && !loadingName)) { box.style.display = 'none'; return; }
+      const compact = !authFullOpen && list.length > 0 && currentMode === 'login';
+      setAuthFullVisible(!compact && !loadingName);
+      if ((currentMode !== 'login' && !compact) || (!list.length && !loadingName)) { box.style.display = 'none'; setAuthFullVisible(true); return; }
       box.style.display = 'block';
+      box.classList.toggle('compact', compact || !!loadingName);
       if (loadingName) {
-        box.innerHTML = `<div class="t"><i class="fa-solid fa-spinner fa-spin me-1"></i>${escapeHtml(loadingName)} 님으로 들어가는 중...</div>`;
+        box.innerHTML = `<div class="who-title"><i class="fa-solid fa-spinner fa-spin me-1"></i>${escapeHtml(loadingName)} 님으로 들어가는 중...</div>`;
         return;
       }
-      box.innerHTML = `<div class="t"><i class="fa-solid fa-user-check me-1"></i>이 기기에 저장된 이름 · 누르면 바로 들어가요</div>
-        <div class="saved-login-list">${list.map(s => `
+      const chips = list.map(s => `
           <span class="saved-login">
             <button type="button" class="go" onclick="loginSaved('${escapeHtml(s.id)}')"><span class="badge badge-group-${escapeHtml(s.group)}">${escapeHtml(s.group)}</span>${escapeHtml(s.name)}</button>
             <button type="button" class="rm" onclick="confirmForgetLogin('${escapeHtml(s.id)}')" title="이 기기에서 지우기" aria-label="${escapeHtml(s.name)} 이 기기에서 지우기">✕</button>
-          </span>`).join('')}</div>`;
+          </span>`).join('');
+      box.innerHTML = compact
+        ? `<div class="who-title">누구세요? 👋</div>
+           <div class="saved-login-list">${chips}</div>
+           <button type="button" class="who-more" onclick="openFullAuth()">다른 이름으로 로그인 · 신규 등록 · 관리자</button>`
+        : `<div class="t"><i class="fa-solid fa-user-check me-1"></i>이 기기에 저장된 이름 · 누르면 바로 들어가요</div>
+           <div class="saved-login-list">${chips}</div>`;
     }
 
     async function confirmForgetLogin(id) {
@@ -2825,6 +2859,22 @@
           if (!granted.includes(p)) goals.push(p);
         }
       });
+
+      // 위 진도 카드(구약·신약·신구약)가 보여 주는 핀은 카드 아래에 상태로 표시하고, 도전 목록에서는 뺀다 (중복 정리)
+      const cardPins = { ot: roundPinName('구약', R), nt: roundPinName('신약', R), total: roundPinName('신구약', R) };
+      Object.entries(cardPins).forEach(([k, pin]) => {
+        const el = document.getElementById(`${k}PinState`);
+        if (!el) return;
+        const ok = isPinApplicable(pin, group);
+        let html = '';
+        if (ok && granted.includes(pin)) html = `<span class="got">🏅 ${escapeHtml(pinLabel(pin))} 핀 받음</span>`;
+        else if (ok && pending.includes(pin)) html = `<span class="ready">🎁 핀 받을 차례!</span>`;
+        else if (ok && stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates)) html = `<span class="wait">통독 핀은 내년에</span>`;
+        el.innerHTML = html;
+        el.style.display = html ? '' : 'none';
+      });
+      const cardPinList = Object.values(cardPins);
+      for (let i = goals.length - 1; i >= 0; i--) if (cardPinList.includes(goals[i])) goals.splice(i, 1);
 
       const goalHtml = goals.map(pin => {
         const ready = pending.includes(pin);
