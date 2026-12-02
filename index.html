@@ -761,6 +761,7 @@
             </button>
           </div>
           <div class="d-flex gap-1">
+            <button class="btn btn-outline-secondary btn-sm" onclick="openMyPwModal(false)" title="비밀번호 바꾸기"><i class="fa-solid fa-key"></i></button>
             <button class="btn btn-outline-secondary btn-sm" id="soundToggleBtn" onclick="toggleSound()" title="효과음 켜기/끄기"><i class="fa-solid fa-volume-high"></i></button>
             <button class="btn btn-outline-danger btn-sm" onclick="confirmLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
           </div>
@@ -1055,6 +1056,39 @@
               <input type="password" id="newAdminPw" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control form-control-sm" required>
             </div>
             <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">변경하기</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 회원 비밀번호 바꾸기 모달 -->
+  <div class="modal fade" id="myPwModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold"><i class="fa-solid fa-key me-1 text-warning"></i>비밀번호 바꾸기</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div id="myPwTempNotice" class="alert alert-warning py-2 px-2 small mb-3" style="display:none; word-break:keep-all;">
+            <i class="fa-solid fa-circle-info me-1"></i>선생님이 정해 준 <strong>임시 비밀번호</strong>로 들어왔어요.<br>나만 아는 새 번호로 바꿔 주세요.
+          </div>
+          <form onsubmit="handleMyPwChange(event)">
+            <div class="mb-2" id="myPwCurWrap">
+              <label class="form-label small fw-bold" for="myCurPw">지금 비밀번호</label>
+              <input type="password" id="myCurPw" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control" autocomplete="current-password">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold" for="myNewPw">새 비밀번호 (숫자 4~8자리)</label>
+              <input type="password" id="myNewPw" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control" autocomplete="new-password" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold" for="myNewPw2">새 비밀번호 한 번 더</label>
+              <input type="password" id="myNewPw2" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-warning w-100 fw-bold" id="myPwSubmit">바꾸기</button>
+            <button type="button" class="btn btn-link btn-sm w-100 text-muted mt-1" id="myPwLater" data-bs-dismiss="modal" style="display:none;">다음에 바꿀게요</button>
           </form>
         </div>
       </div>
@@ -1400,6 +1434,8 @@
     let currentAdminTab = 'users';
     let statsModalObj = null;
     let adminPwModalObj = null;
+    let myPwModalObj = null;
+    let loginPwForTempChange = null;   // 임시 비밀번호로 로그인했을 때만 잠깐 기억 (지금 비밀번호 칸을 다시 묻지 않으려고)
     let congratsModalObj = null;
     let saveTimer = null;
     let isSavingNow = false;
@@ -1417,6 +1453,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       statsModalObj = new bootstrap.Modal(document.getElementById('statsModal'));
       adminPwModalObj = new bootstrap.Modal(document.getElementById('adminPwModal'));
+      myPwModalObj = new bootstrap.Modal(document.getElementById('myPwModal'));
+      document.getElementById('myPwModal').addEventListener('hidden.bs.modal', () => { loginPwForTempChange = null; });
       congratsModalObj = new bootstrap.Modal(document.getElementById('congratsModal'));
       initAppDialog();
       updateGroupSelectColor(document.getElementById('userGroup'));
@@ -1546,6 +1584,10 @@
             setSubmitLoading(false);
             if (res.success) {
               initUserSession(res.user, res.readChaptersMap, res.grantedPins || []);
+              if (res.mustChangePassword) {
+                loginPwForTempChange = pw;
+                setTimeout(() => openMyPwModal(true), 400);
+              }
             } else {
               toast(res.message, 'warning');
             }
@@ -2784,7 +2826,7 @@
       google.script.run
         .withSuccessHandler(res => {
           if (res && res.success) {
-            toast(`${userName} 님의 비밀번호가 재설정되었습니다.`, 'success');
+            toast(`${userName} 님의 비밀번호를 재설정했어요. 본인에게 알려 주세요.\n처음 로그인하면 새 비밀번호로 바꾸라는 안내가 나와요.`, 'success', 6000);
           } else {
             toast((res && res.message) || '비밀번호 재설정에 실패했습니다.', 'error');
           }
@@ -3362,6 +3404,55 @@
           .withFailureHandler(err => handleAdminServerError(err, '네트워크 오류로 삭제하지 못했습니다. 인터넷 연결을 확인 후 다시 시도해주세요.'))
           .deleteUser(adminSessionToken, userId);
       }
+    }
+
+    // ===== 회원: 내 비밀번호 바꾸기 =====
+    // isTemp: 관리자가 정해 준 임시 비밀번호로 막 로그인한 경우 (지금 비밀번호 칸을 숨기고 로그인 때 입력한 번호를 쓴다)
+    function openMyPwModal(isTemp) {
+      if (!currentUser) return;
+      const temp = !!(isTemp && loginPwForTempChange);
+      ['myCurPw', 'myNewPw', 'myNewPw2'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('myPwTempNotice').style.display = temp ? 'block' : 'none';
+      document.getElementById('myPwCurWrap').style.display = temp ? 'none' : 'block';
+      document.getElementById('myCurPw').required = !temp;
+      document.getElementById('myPwLater').style.display = temp ? 'block' : 'none';
+      if (!temp) loginPwForTempChange = null;
+      myPwModalObj.show();
+    }
+
+    function handleMyPwChange(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const curPw = loginPwForTempChange || document.getElementById('myCurPw').value.trim();
+      const newPw = document.getElementById('myNewPw').value.trim();
+      const newPw2 = document.getElementById('myNewPw2').value.trim();
+
+      if (!/^\d{4,8}$/.test(curPw)) { toast('지금 비밀번호를 입력해 주세요.', 'warning'); return; }
+      if (!/^\d{4,8}$/.test(newPw)) { toast('새 비밀번호는 숫자 4~8자리로 정해 주세요.', 'warning'); return; }
+      if (newPw !== newPw2) { toast('새 비밀번호 두 칸이 서로 달라요. 다시 확인해 주세요.', 'warning'); return; }
+      if (newPw === curPw) { toast('지금 비밀번호와 다른 번호로 정해 주세요.', 'warning'); return; }
+
+      const btn = document.getElementById('myPwSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+      const done = () => { btn.disabled = false; btn.textContent = '바꾸기'; };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          done();
+          if (res && res.success) {
+            loginPwForTempChange = null;
+            myPwModalObj.hide();
+            toast('비밀번호를 바꿨어요! 다음부터 새 번호로 로그인해요 🔑', 'success', 4000);
+          } else {
+            toast((res && res.message) || '비밀번호를 바꾸지 못했어요.', 'warning');
+          }
+        })
+        .withFailureHandler(() => {
+          done();
+          toast('인터넷 연결이 불안정해 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.', 'error');
+        })
+        .changeMyPassword(currentUser.id, currentUser.token, curPw, newPw);
     }
 
     function openAdminPasswordModal() {
