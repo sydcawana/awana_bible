@@ -1109,7 +1109,7 @@
           <div class="admin-help" id="pendingHelp">
             • <strong>앞으로 받을 핀</strong>은 체크하지 말고 <strong>어쩜조아에서 시상</strong>하세요. 시상하면 여기도 자동으로 지급완료됩니다.<br>
             • <strong>이미 예전에 받은 핀</strong>만 여기서 체크하고 저장하세요. 어쩜조아 시상 대기에서 빠집니다. (어쩜조아 시상 기록에는 남지 않습니다)<br>
-            • <strong>2독 핀</strong>(구약 2독·신약 2독·신구약 2독 등)은 어쩜조아에 없으니 <strong>여기서 체크하고 저장</strong>하세요. 통독(신구약) 핀은 한 해에 한 번만 대기에 나타납니다.
+            • <strong>2독 핀</strong>(구약 2독·신약 2독·신구약 2독 등)은 어쩜조아에 없으니 <strong>여기서 체크하고 저장</strong>하세요. 구약·신약·신구약 핀은 <strong>같은 종류를 한 해(1~12월)에 한 번만</strong> 받습니다. 올해 이미 받았으면 다음 핀은 내년 1월에 대기에 나타납니다.
           </div>
           <div id="ozzmStatusLine" class="admin-ozzm" style="display:none;"></div>
           <div class="d-flex gap-1 mb-2">
@@ -1524,17 +1524,38 @@
     function pinLabel(pin) { return pinScope(pin) === '신구약' ? pin.replace('신구약', '통독') : pin; }   // 화면에는 '통독 2독'
     function isPinApplicable(pin, group) { return ROUND_PIN_RE.test(pin) || getApplicablePinCategories(group).includes(pin); }
 
-    // 통독(신구약) 핀은 한 해에 한 번만: 올해 이미 통독 핀을 받았으면 다음 통독 핀은 내년에
-    function isTongdokBlocked(pin, grantedPins, pinDates) {
-      if (pinScope(pin) !== '신구약') return false;
-      const year = String(getSeoulNow().getFullYear());
-      return (grantedPins || []).some(p => pinScope(p) === '신구약' && String((pinDates || {})[p] || '').startsWith(year));
+    // 범위(분류·구약·신약·신구약)를 n번째로 다 읽은 날 "YYYY-MM-DD" (아직이면 '')
+    function scopeFinishYmd(readMap, scope, n) {
+      let last = '';
+      for (const b of BIBLE_STRUCTURE) {
+        const inScope = scope === '신구약' || (scope === '구약' ? b.testament === 'OT' : scope === '신약' ? b.testament === 'NT' : b.category === scope);
+        if (!inScope) continue;
+        for (let ch = 1; ch <= b.chapters; ch++) {
+          const d = readDates((readMap || {})[`${b.name}_${ch}`]);
+          if (d.length < n) return '';
+          if (d[n - 1] > last) last = d[n - 1];
+        }
+      }
+      return last;
     }
 
-    // 받을 차례인 핀 (다 읽었고, 이 사람에게 해당하고, 아직 안 받았고, 통독 1년 1회에 걸리지 않음)
-    function pendingPinsFor(stats, group, grantedPins, pinDates) {
+    // 같은 핀은 한 해(1~12월)에 한 번만: 구약·신약·신구약 핀을 올해 이미 받았으면 같은 종류의 다음 핀(2독 등)은 내년에
+    //   받은 날을 모르는 핀(V12.1 전에 지급)은 그 범위를 다 읽은 날을 받은 해로 본다
+    function isTongdokBlocked(pin, grantedPins, pinDates, readMap) {
+      const scope = pinScope(pin);
+      if (!['구약', '신약', '신구약'].includes(scope)) return false;
+      const year = String(getSeoulNow().getFullYear());
+      return (grantedPins || []).some(p => {
+        if (p === pin || pinScope(p) !== scope) return false;
+        const when = (pinDates || {})[p] || scopeFinishYmd(readMap, scope, pinRound(p));
+        return String(when).startsWith(year);
+      });
+    }
+
+    // 받을 차례인 핀 (다 읽었고, 이 사람에게 해당하고, 아직 안 받았고, 같은 핀 1년 1회에 걸리지 않음)
+    function pendingPinsFor(stats, group, grantedPins, pinDates, readMap) {
       const g = grantedPins || [];
-      return stats.eligiblePins.filter(p => isPinApplicable(p, group) && !g.includes(p) && !isTongdokBlocked(p, g, pinDates));
+      return stats.eligiblePins.filter(p => isPinApplicable(p, group) && !g.includes(p) && !isTongdokBlocked(p, g, pinDates, readMap));
     }
 
     // 사용자가 입력한 값(이름 등)을 innerHTML에 넣을 때는 반드시 이 함수를 거친다.
@@ -2810,8 +2831,8 @@
       const newlyEarned = nextEligible.filter(pin => isPinApplicable(pin, group) && !prevEligible.includes(pin) && !userGrantedPins.includes(pin));
       if (newlyEarned.length === 0) return;
       const pinName = newlyEarned[newlyEarned.length - 1];   // 여러 개면 가장 큰 것 (예: 구약 → 신구약)
-      if (isTongdokBlocked(pinName, userGrantedPins, userPinDates)) {
-        toast(`🎉 ${pinLabel(pinName)} 완주!\n통독 핀은 한 해에 한 번이라, 내년에 선생님께 받을 수 있어요.`, 'success', 9000);
+      if (isTongdokBlocked(pinName, userGrantedPins, userPinDates, userReadMap)) {
+        toast(`🎉 ${pinLabel(pinName)} 완주!\n같은 핀은 한 해에 한 번만 받아요. 내년 1월부터 선생님께 받을 수 있어요.`, 'success', 9000);
         return;
       }
       const nameEl = document.getElementById('congratsCategoryName');
@@ -2933,7 +2954,7 @@
 
       const group = currentUser ? currentUser.group : null;
       const granted = userGrantedPins || [];
-      const pending = pendingPinsFor(stats, group, granted, userPinDates);
+      const pending = pendingPinsFor(stats, group, granted, userPinDates, userReadMap);
 
       // ---------- 🎯 도전 중인 핀 ----------
       // 핀 범위(분류 이름 또는 구약·신약·신구약)에서 n번 이상 읽은 장 수 / 전체 장 수
@@ -2982,7 +3003,7 @@
         let html = '';
         if (ok && granted.includes(pin)) html = `<span class="got">🏅 ${escapeHtml(pinLabel(pin))} 핀 받음</span>`;
         else if (ok && pending.includes(pin)) html = `<span class="ready">🏅 핀 받을 차례!</span>`;
-        else if (ok && stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates)) html = `<span class="wait">통독 핀은 내년에</span>`;
+        else if (ok && stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates, userReadMap)) html = `<span class="wait">같은 핀은 내년에</span>`;
         el.innerHTML = html;
         el.style.display = html ? '' : 'none';
       });
@@ -2991,7 +3012,7 @@
 
       const goalHtml = goals.map(pin => {
         const ready = pending.includes(pin);
-        const blocked = !ready && stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates);
+        const blocked = !ready && stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates, userReadMap);
         const { k, total } = scopeProgress(pinScope(pin), pinRound(pin));
         const pct = Math.round(k / total * 100);
         const sub = ready ? '받을 차례! 🎉' : blocked ? '내년에 받아요' : `${k} / ${total}장`;
@@ -3321,7 +3342,7 @@
       let pendingTotal = 0;
       adminUsersData.forEach(user => {
         const stats = calculateStats(user.readChaptersMap || {});
-        pendingTotal += pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates).length;
+        pendingTotal += pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates, user.readChaptersMap).length;
       });
 
       const badge = document.getElementById('pendingPinBadgeCount');
@@ -3481,7 +3502,7 @@
 
         const safeGroup = escapeHtml(user.group);
         const safeId = escapeHtml(user.id);
-        const pendingN = pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates).length;
+        const pendingN = pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates, user.readChaptersMap).length;
         card.dataset.uid = user.id;
         if (adminOpenCards.has(user.id)) card.classList.add('open');
         card.innerHTML = `
@@ -3526,7 +3547,7 @@
 
       sortedUsers.forEach(user => {
         const stats = calculateStats(user.readChaptersMap || {});
-        const pendingPins = pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates);
+        const pendingPins = pendingPinsFor(stats, user.group, user.grantedPins, user.grantedPinDates, user.readChaptersMap);
 
         if (pendingPins.length > 0) {
           hasPending = true;
