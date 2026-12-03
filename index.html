@@ -319,6 +319,10 @@
     .profile-who .badge { flex: none; }
     .profile-tools { display: flex; gap: 6px; flex: none; }
     /* 이름 줄 버튼: 모두 같은 모양 (연회색 바탕, 남색 글씨), 로그아웃만 아이콘을 빨갛게 */
+    .save-status { min-height: 18px; margin-top: 6px; text-align: right; font-size: 0.74rem; color: #8A94A6; line-height: 18px; }
+    .save-status.saving { color: #5B7083; }
+    .save-status.failed { color: #D9534F; font-weight: 700; cursor: pointer; }
+    .save-status.failed u { text-underline-offset: 2px; }
     .profile-btn { height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; padding-top: 0; padding-bottom: 0; flex: none;
       background: #F4F6F9 !important; border: 1px solid #E3E8EE !important; color: var(--awana-blue) !important; font-weight: 700; }
     .profile-btn:hover, .profile-btn:active { background: #E9EEF4 !important; }
@@ -965,6 +969,7 @@
             <button class="btn btn-outline-danger profile-btn profile-icon" onclick="confirmLogout()" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></button>
           </div>
         </div>
+        <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
 
         <!-- 진도 카드: 펼치기 버튼 없이 항상 보인다 (V12.1) -->
         <div id="readingStatsWrapper">
@@ -2505,6 +2510,43 @@
 
     function localBackupKey(userId) { return 'eotj_backup_' + String(userId); }
 
+    // ===== 저장 상태 표시 (이름 줄 아래 작은 글씨) =====
+    //   ✓ 저장됨 14:32  /  저장 중…  /  ⚠ 저장 안 됨 · 눌러서 다시 저장  /  ⚠ 인터넷 연결 없음
+    let lastSavedAt = 0;
+    function hasUnsaved() { return !!(pendingOps.length || inflight || saveTimer || isSavingNow || pendingSaveNeeded); }
+    function updateSaveStatus() {
+      const el = document.getElementById('saveStatus');
+      if (!el || !currentUser) return;
+      let cls = '', html = '';
+      if (hasUnsaved() && (saveHardFailure || savePermanentFailure)) {
+        cls = 'failed'; html = '⚠ 저장 안 됨 · <u>눌러서 다시 저장</u>';
+      } else if (hasUnsaved() && navigator.onLine === false) {
+        cls = 'failed'; html = '⚠ 인터넷 연결 없음 · 연결되면 저장돼요';
+      } else if (hasUnsaved()) {
+        cls = 'saving'; html = '<i class="fa-solid fa-spinner fa-spin"></i> 저장 중…';
+      } else if (lastSavedAt) {
+        const d = new Date(lastSavedAt);
+        html = '✓ 저장됨 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      } else {
+        html = '✓ 저장됨';
+      }
+      if (el.dataset.cls !== cls || el.dataset.html !== html) {
+        el.className = 'save-status ' + cls; el.innerHTML = html;
+        el.dataset.cls = cls; el.dataset.html = html;
+      }
+    }
+    setInterval(updateSaveStatus, 400);
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('#saveStatus.failed')) return;
+      if (!currentUser || isSavingNow) return;
+      saveRetryCount = 0; saveHardFailure = false; savePermanentFailure = false;
+      runSave();
+    });
+    // 저장 안 된 기록이 있는데 화면(탭)을 닫으려 하면 브라우저가 한 번 더 묻는다
+    window.addEventListener('beforeunload', (e) => {
+      if (currentUser && hasUnsaved()) { e.preventDefault(); e.returnValue = ''; }
+    });
+
     // ===== 바뀐 것만 보내기 (V12.3) =====
     // 기록 전체를 보내지 않고 '방금 누른 것'(ops)만 서버에 보낸다. 서버는 시트의 최신 기록 위에 이것만 적용하므로
     // 기기가 몇 대든(엄마 폰·아이 폰·태블릿) 다른 기기의 기록을 지우지 않는다.
@@ -2615,6 +2657,7 @@
 
     // 서버 결과(다른 기기 기록 포함)로 화면을 맞춘다. 아직 못 보낸 ops는 그 위에 다시 얹는다.
     function applyServerResult(merged) {
+      lastSavedAt = Date.now();
       lastSyncedReadMap = JSON.parse(JSON.stringify(merged));
       userReadMap = applyOpsLocal(merged, pendingOps);
       try {
