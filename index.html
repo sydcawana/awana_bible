@@ -3057,8 +3057,9 @@
       if (otMin >= 1) eligiblePins.push('구약');
       if (ntMin >= 1) eligiblePins.push('신약');
       if (otMin >= 1 && ntMin >= 1) eligiblePins.push('신구약');
-      for (let n = 2; n <= Math.min(otMin, MAX_ROUND); n++) eligiblePins.push(roundPinName('구약', n));
-      for (let n = 2; n <= Math.min(ntMin, MAX_ROUND); n++) eligiblePins.push(roundPinName('신약', n));
+      // n독 핀(2독~)은 성경 전체를 n-1번 다 읽은 뒤(지금 회독이 n)부터. 통독 전에 신약만 두 번 읽어도 '신약 2독'은 아직 아님
+      for (let n = 2; n <= Math.min(otMin, round, MAX_ROUND); n++) eligiblePins.push(roundPinName('구약', n));
+      for (let n = 2; n <= Math.min(ntMin, round, MAX_ROUND); n++) eligiblePins.push(roundPinName('신약', n));
       for (let n = 2; n <= Math.min(otMin, ntMin, MAX_ROUND); n++) eligiblePins.push(roundPinName('신구약', n));
 
       return {
@@ -3170,7 +3171,7 @@
       ['구약', '신약', '신구약'].forEach(scope => {
         const m = scopeMin[scope];
         if (m < 1) return;                                   // 1독도 아직이면 2독 핀은 아직 안 보여 준다
-        for (let n = 2; n <= Math.min(m + 1, MAX_ROUND); n++) {
+        for (let n = 2; n <= Math.min(m + 1, R, MAX_ROUND); n++) {   // 2독 핀은 통독(성경 전체)을 마친 뒤부터 도전
           const p = roundPinName(scope, n);
           if (!granted.includes(p)) goals.push(p);
         }
@@ -3189,7 +3190,10 @@
         el.innerHTML = html;
         el.style.display = html ? '' : 'none';
       });
-      const cardPinList = Object.values(cardPins);
+      // 학생: 구약·신약·통독은 위 카드에 있으니 도전 목록에서 뺀다 (분류 핀이 도전 목록).
+      // 선생님: 분류 핀이 없으니, 아직 읽는 중인 구약·신약·통독은 도전 목록에 남기고 받음/받을 차례/내년에만 뺀다.
+      const cardPinList = Object.values(cardPins).filter(pin => group !== '선생님' || granted.includes(pin) || pending.includes(pin)
+        || (stats.eligiblePins.includes(pin) && isTongdokBlocked(pin, granted, userPinDates, userReadMap)));
       for (let i = goals.length - 1; i >= 0; i--) if (cardPinList.includes(goals[i])) goals.splice(i, 1);
 
       const goalHtml = goals.map(pin => {
