@@ -2,9 +2,16 @@
   "name": "어통조아",
   "short_name": "어통조아",
   "description": "SYDC 어와나클럽 성경 통독표",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "background_color": "#1D3557",
   "theme_color": "#1D3557",
   "icons": [

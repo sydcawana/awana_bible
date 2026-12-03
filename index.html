@@ -1743,8 +1743,32 @@
       runSave();
     }
     window.addEventListener('online', retryPendingSaveIfNeeded);
+    // 홈 화면 앱을 다시 열면(3분 넘게 다른 화면에 있다가 돌아오면) 서버의 최신 기록으로 화면을 맞춘다.
+    // 다른 기기(엄마 폰 등)에서 체크한 장도 바로 보인다. 아직 못 보낸 기록은 그 위에 다시 얹는다.
+    let hiddenAt = 0;
+    function refreshFromServerQuietly() {
+      if (!currentUser) return;
+      const saved = getSavedLogins().find(x => x.id === currentUser.id);
+      if (!saved) return;
+      const uid = currentUser.id;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.success || !currentUser || currentUser.id !== uid) return;
+          const notSent = (inflight ? inflight.ops : []).concat(pendingOps);
+          lastSyncedReadMap = JSON.parse(JSON.stringify(res.readChaptersMap || {}));
+          userReadMap = applyOpsLocal(res.readChaptersMap || {}, notSent);
+          userGrantedPins = res.grantedPins || userGrantedPins;
+          userPinDates = res.grantedPinDates || userPinDates;
+          try { renderChapters(); renderBooksGrid(); updateProgressAndPins(); } catch (e) { console.error('최신 기록 반영 중 오류:', e); }
+        })
+        .withFailureHandler(() => {})
+        .loginWithSaved(saved.id, saved.token);
+    }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') retryPendingSaveIfNeeded();
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      retryPendingSaveIfNeeded();
+      if (hiddenAt && Date.now() - hiddenAt > 3 * 60 * 1000) refreshFromServerQuietly();
+      hiddenAt = 0;
     });
 
     function updateGroupSelectColor(sel) {
@@ -4391,6 +4415,12 @@
           handleAdminServerError(err, '네트워크 오류로 비밀번호를 변경하지 못했습니다. 인터넷 연결을 확인 후 다시 시도해주세요.');
         })
         .changeAdminPassword(adminSessionToken, curPw, newPw);
+    }
+  </script>
+  <script>
+    // 홈 화면 앱으로 설치되도록 서비스 워커 등록 (화면을 저장하지 않음, sw.js 참고)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
     }
   </script>
 </body>
