@@ -2556,6 +2556,17 @@
     let inflight = null;            // { id, ops }
     let opsSupported = true;        // 서버가 옛 버전(V12.2 이하)이면 false → 예전 방식(전체 비교)으로 저장
 
+    // 저장 기록(시트 '읽기기록로그')에 남길 기기 이름. 예: '안드로이드 크롬 (설치 앱)', '아이폰 카카오톡'
+    function deviceLabel() {
+      const ua = navigator.userAgent || '';
+      const os = /iPhone/.test(ua) ? '아이폰' : /iPad/.test(ua) ? '아이패드' : /Android/.test(ua) ? '안드로이드' : /Mac/.test(ua) ? '맥' : /Windows/.test(ua) ? '윈도우' : '기타';
+      const app = /KAKAOTALK/i.test(ua) ? '카카오톡' : /NAVER/.test(ua) ? '네이버앱' : /SamsungBrowser/.test(ua) ? '삼성인터넷'
+        : /CriOS|Chrome/.test(ua) ? '크롬' : /Safari/.test(ua) ? '사파리' : '브라우저';
+      let installed = false;
+      try { installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+      return os + ' ' + app + (installed ? ' (설치 앱)' : '');
+    }
+
     function newBatchId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 
     // 한 장의 날짜 목록을 바꾸고, 바뀐 만큼 ops를 쌓는다. (기록을 바꾸는 곳은 모두 이것을 쓴다)
@@ -2738,7 +2749,7 @@
           console.error('저장 실패:', err);
           saveRetryLater();
         })
-        .saveReadingOps(userId, currentUser.token || '', batch.id, batch.ops);
+        .saveReadingOps(userId, currentUser.token || '', batch.id, batch.ops, deviceLabel());
     }
 
     // 예전 방식 저장 (서버가 V12.2 이하일 때만): 기록 전체 + 기준 기록을 보내 서버가 비교한다.
@@ -2788,7 +2799,7 @@
           pendingOps = sentOps.concat(pendingOps);
           saveRetryLater();
         })
-        .saveReadingProgress(userId, snapshot, baseSnapshot, currentUser.token || '');
+        .saveReadingProgress(userId, snapshot, baseSnapshot, currentUser.token || '', deviceLabel());
     }
 
     function resolveFlushCallbacks() {
